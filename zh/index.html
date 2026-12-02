@@ -41,16 +41,28 @@ header{border-bottom:1px solid var(--line)}
 h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 h1,h2,h3{font-family:var(--serif);font-weight:400}
 h1 em{font-style:normal;color:var(--gold)}
-.hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center}
 .hero>div{min-width:0}
 .eyebrow{font:var(--fs-1) var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
 .subtitle{color:var(--muted);max-width:520px;line-height:1.8}
 .actions{display:flex;flex-wrap:wrap}
 .button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line)}
 .code-window{margin:0;min-width:0;background:var(--paper);color:var(--ink);border:1px solid #c3aa7b;border-radius:12px;box-shadow:0 18px 70px #0002;overflow:hidden}
-.code-title{font:var(--fs-1) var(--mono);padding:16px 24px;border-bottom:1px solid var(--paper-line);color:var(--paper-muted)}
+.code-panels{display:grid;min-width:0}
+.code-panel{grid-area:1/1;min-width:0}
+.code-panel[hidden]{display:block;visibility:hidden}
+.code-window .code-panel pre{box-sizing:border-box;min-height:calc(17 * 1.35em + 24px);padding:12px;font-size:var(--fs-1);line-height:1.35;overflow-x:auto;white-space:pre}
+.code-tabs{display:flex;gap:6px;padding:0 14px}
+.code-tab{position:relative;flex:1;min-width:0;height:44px;padding:0;border:0;background:transparent;cursor:pointer}
+.code-tab::before,.code-tab::after{content:"";position:absolute;left:0;top:20px;height:3px;border-radius:2px}
+.code-tab::before{width:100%;background:var(--paper-line)}
+.code-tab[aria-selected="true"]::after{width:calc(var(--progress, 0) * 100%);background:var(--gold)}
+.code-tab[aria-selected="true"]::before{background:#b9a47d}
+.code-tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.code-tab[aria-selected="true"]::after{width:100%}}
 pre{margin:0;padding:24px;overflow:auto;font:var(--fs-2)/1.9 var(--mono);max-width:100%}
 .code-type{color:#7d5621}
+.code-keyword{color:#4f3d2a}
 .code-arg{color:#654f79}
 .code-string{color:#537047}
 .code-window pre{font-size:var(--fs-2);line-height:1.35;padding:14px}
@@ -88,9 +100,7 @@ footer{border-top:1px solid var(--line);font-size:var(--fs-1);color:var(--muted)
 h1{font-size:calc(var(--fs-6)*1.4);letter-spacing:-1px}
 .subtitle{font-size:var(--fs-3);margin-top:20px}
 .eyebrow{margin-bottom:18px}
-.code-title{padding:13px 20px}
 pre{padding:20px;font-size:var(--fs-1)}
-.code-window pre{font-size:var(--fs-1)}
 .benefits{grid-template-columns:1fr;gap:14px}
 .benefit{padding:24px}
 .steps{grid-template-columns:1fr;gap:26px}
@@ -140,10 +150,16 @@ h1{font-size:var(--fs-6)}
 {{chrome_css}}
 .code-window{container-type:inline-size}
 @media(max-width:720px){
-.code-window pre{font-size:min(var(--fs-1),3cqi);padding:12px}
+.code-panel pre{font-size:min(var(--fs-1),2.5cqi);padding:12px}
 }
 .hero>div:first-child{container-type:inline-size}
 .hero-line{white-space:nowrap;font-size:min(1em,7.4cqi)}
+main.wrap>section:not(.hero){margin:0;padding:24px 0;border-block:0;border-top:1px solid var(--line)}
+main.wrap>.hero+section{border-top:0}
+main.wrap>section>h2,main.wrap>section .section-heading h2{font-size:var(--fs-5);line-height:1.3;margin:0 0 12px}
+main.wrap>section .section-heading{margin-bottom:12px}
+main.wrap>.roadmap .roadmap-note{margin:0 0 16px}
+main.wrap>.origins>p{max-width:900px}
 .roadmap-note{color:var(--muted);margin:0 0 16px}
 .rm-svg{display:block;width:100%;height:auto;font-family:inherit}
 .rm-tall{display:none}
@@ -161,31 +177,113 @@ h1{font-size:var(--fs-6)}
 .rm-wide{display:none}
 .rm-tall{display:block;max-width:380px;margin:0 auto}
 }
-main.wrap>section:not(.hero){margin:0;padding:24px 0;border-block:0;border-top:1px solid var(--line)}
-main.wrap>.hero+section{border-top:0}
-main.wrap>section>h2,main.wrap>section .section-heading h2{font-size:var(--fs-5);line-height:1.3;margin:0 0 12px}
-main.wrap>section .section-heading{margin-bottom:12px}
-main.wrap>.origins>p{max-width:900px}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">跳至正文</a>
 {{header}}
 <main id="main" class="wrap">
-<section class="hero" aria-labelledby="hero-title"><div><h1 id="hero-title"><em>soloAS</em>，<br><span class="hero-line">为设计而生的 Unreal 脚本系统</span></h1><p class="hero-claim">写得像 C++，跑得像 C++，体验超 C++。</p><p class="subtitle">一切为了开发效率与用户体验，单即是多。</p><div class="actions"><a class="button primary" href="../docs/zh/requirements.html">开始使用</a><a class="button" href="https://github.com/cuviss-open/soloAS">GitHub</a><a class="button" href="https://discord.gg/D8W94mvMMU" target="_blank" rel="noopener">Discord 社区</a></div></div><figure class="code-window"><div class="code-title">HelloActor.as</div><pre><code><span class="code-type">class</span> AHelloActor : AActor
+<section class="hero" aria-labelledby="hero-title"><div><h1 id="hero-title"><em>soloAS</em>，<br><span class="hero-line">为设计而生的 Unreal 脚本系统</span></h1><p class="hero-claim">写得像 C++，跑得像 C++，体验超 C++。</p><p class="subtitle">一切为了开发效率与用户体验，单即是多。</p><div class="actions"><a class="button primary" href="../docs/zh/requirements.html">开始使用</a><a class="button" href="https://github.com/cuviss-open/soloAS">GitHub</a><a class="button" href="https://discord.gg/D8W94mvMMU" target="_blank" rel="noopener">Discord 社区</a></div></div><figure class="code-window"><div class="code-panels"><div class="code-panel" id="panel-chest" role="tabpanel" aria-labelledby="tab-chest"><pre><code><span class="code-comment">// 蓝图也能实现它</span>
+<span class="code-keyword">interface</span> <span class="code-type">IInteractable</span>
+{
+    <span class="code-keyword">void</span> Interact(<span class="code-type">AActor</span> User);
+}
+
+<span class="code-keyword">class</span> <span class="code-type">AChest</span> : <span class="code-type">AActor</span>, <span class="code-type">IInteractable</span>
 {
     <span class="code-type">UFUNCTION</span>(<span class="code-arg">BlueprintOverride</span>)
-    void BeginPlay()
+    <span class="code-keyword">void</span> Interact(<span class="code-type">AActor</span> User)
     {
-        Print("Hello from soloAS!");
+        <span class="code-comment">// 打印：BP_Player opened the chest</span>
+        Print(f"<span class="code-string">{User.GetName()} opened the chest</span>");
     }
-}</code></pre></figure></section>
-<section class="section" aria-labelledby="benefits-title"><h2 id="benefits-title">能做什么</h2><div class="benefits"><article class="benefit"><h3>使用要求</h3><p>使用原版 Unreal Engine，无需编译引擎，环境搭建简单。</p></article><article class="benefit"><h3>高速迭代</h3><p>即写即反馈，脚本自动重载，让开发更流畅。</p></article><article class="benefit"><h3>极致性能</h3><p>发布时可将支持的脚本编译为原生 C++，性能损失很低。</p></article><article class="benefit"><h3>超模脚本（待发布）</h3><p>智能指针、裸指针、异步和多线程，让 AS 拥有近乎无限的可能。</p></article><article class="benefit"><h3>功能模组</h3><p>利用 AS 脚本的特性实现功能模组，像搭积木一样构建项目，支持热更新。</p></article><article class="benefit"><h3>自动绑定（待发布）</h3><p>将 UE C++ 模块 API 自动转为脚本 API，覆盖广泛，反射系统之外的 API 也能转换。</p></article></div></section>
-<section class="section start" aria-labelledby="start-title"><div class="section-heading"><h2 id="start-title">从自己的项目开始</h2><a href="/docs/zh/overview.html">使用文档 ↗</a></div><ol class="steps"><li><h3>安装 soloAS</h3><p>下载并解压到项目的 <code>Plugins/</code>，保留目录层次。</p></li><li><h3>选择要用的功能</h3><p>按需启用 GAS、Enhanced Input 等插件。</p></li><li><h3>写一个脚本</h3><p>把 <code>.as</code> 文件放进 <code>Script/</code>，保存即自动重载，直接在编辑器中测试。</p></li></ol><p class="start-note">注：建议使用受支持的原生 UE 的最新版本或者次新版本的最后一个补丁版本（如当前 UE 最新版本为 {{latest_ue}}，则建议使用 {{previous_ue}} 或 {{latest_ue}}）。本项目虽往前适配了更多兼容版本，但适配成本较高，后续维护不保证一直能支持更多老版本；而 UE 最新版本和次新版本因我自己在用，所以可受到长期滚动支持。</p></section>
-<section class="section roadmap" id="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">路线图</h2><p class="roadmap-note">已发布的功能在下方标明；计划中功能的内容、顺序与是否发布可能调整。</p><svg class="rm-svg rm-wide" viewBox="0 0 1100 210" role="img" aria-label="路线图：插件核心（已发布）→ 核心扩展 → 功能模组 → 手工绑定核心 → 自动绑定 → 手工绑定包，核心扩展、功能模组和开发工具（项目打包、AI 辅助开发）已发布，其余三项待发布。"><defs><marker id="rm-h-w" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="rm-head" d="M0 0L8 4L0 8z"/></marker></defs><g><title>插件核心、GAS、Enhanced Input</title><rect class="rm-node now" x="0" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="80.0" y="35" text-anchor="middle">插件核心</text><text class="rm-state" x="80.0" y="54" text-anchor="middle">已发布</text></g><path class="rm-link" d="M163 38.0H185" marker-end="url(#rm-h-w)"/><g><title>核心扩展：脚本与蓝图共用接口、互相继承调用，使用蓝图结构体，带捕获的 lambda</title><rect class="rm-node now" x="188" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="268.0" y="35" text-anchor="middle">核心扩展</text><text class="rm-state" x="268.0" y="54" text-anchor="middle">已发布</text></g><path class="rm-link" d="M351 38.0H373" marker-end="url(#rm-h-w)"/><g><title>功能模组：可独立装载、卸载和更新的 Mod，函数体级别热补丁</title><rect class="rm-node now" x="376" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="456.0" y="35" text-anchor="middle">功能模组</text><text class="rm-state" x="456.0" y="54" text-anchor="middle">已发布</text></g><path class="rm-link" d="M539 38.0H561" marker-end="url(#rm-h-w)"/><g><title>手工绑定核心：动态类型、智能指针、异步和多线程</title><rect class="rm-node" x="564" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="644.0" y="35" text-anchor="middle">手工绑定核心</text><text class="rm-state" x="644.0" y="54" text-anchor="middle">待发布</text></g><path class="rm-link" d="M727 38.0H749" marker-end="url(#rm-h-w)"/><g><title>自动绑定：编辑器里勾选插件，自动生成脚本 API，覆盖反射之外的 API</title><rect class="rm-node" x="752" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="832.0" y="35" text-anchor="middle">自动绑定</text><text class="rm-state" x="832.0" y="54" text-anchor="middle">待发布</text></g><path class="rm-link" d="M915 38.0H937" marker-end="url(#rm-h-w)"/><g><title>手工绑定包：按引擎插件划分的补充绑定，如 PCG、Niagara、Game Features、Common UI</title><rect class="rm-node" x="940" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="1020.0" y="35" text-anchor="middle">手工绑定包</text><text class="rm-state" x="1020.0" y="54" text-anchor="middle">待发布</text></g><path class="rm-tie" d="M268.0 66V128"/><path class="rm-tie" d="M456.0 66V128"/><path class="rm-tie" d="M644.0 66V128"/><path class="rm-tie" d="M832.0 66V128"/><path class="rm-tie" d="M1020.0 66V128"/><g><title>在项目设置中选择字节码或半 AOT 打包，用命令行完成；让 AI 通过 MCP 辅助开发</title><rect class="rm-bar now" x="188" y="128" width="912" height="64" rx="10"/><text class="rm-name" x="644.0" y="154" text-anchor="middle">开发工具（项目打包、AI 辅助开发）</text><text class="rm-state" x="644.0" y="176" text-anchor="middle">随各扩展一起推进 · 已发布</text></g></svg><svg class="rm-svg rm-tall" viewBox="0 0 300 600" role="img" aria-label="路线图：插件核心（已发布）→ 核心扩展 → 功能模组 → 手工绑定核心 → 自动绑定 → 手工绑定包，核心扩展、功能模组和开发工具（项目打包、AI 辅助开发）已发布，其余三项待发布。"><defs><marker id="rm-h-t" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="rm-head" d="M0 0L8 4L0 8z"/></marker></defs><g><title>插件核心、GAS、Enhanced Input</title><rect class="rm-node now" x="10" y="4" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="27" text-anchor="middle">插件核心</text><text class="rm-state" x="125" y="46" text-anchor="middle">已发布</text></g><path class="rm-link" d="M125 59V79" marker-end="url(#rm-h-t)"/><g><title>核心扩展：脚本与蓝图共用接口、互相继承调用，使用蓝图结构体，带捕获的 lambda</title><rect class="rm-node now" x="10" y="82" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="105" text-anchor="middle">核心扩展</text><text class="rm-state" x="125" y="124" text-anchor="middle">已发布</text></g><path class="rm-link" d="M125 137V157" marker-end="url(#rm-h-t)"/><g><title>功能模组：可独立装载、卸载和更新的 Mod，函数体级别热补丁</title><rect class="rm-node now" x="10" y="160" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="183" text-anchor="middle">功能模组</text><text class="rm-state" x="125" y="202" text-anchor="middle">已发布</text></g><path class="rm-link" d="M125 215V235" marker-end="url(#rm-h-t)"/><g><title>手工绑定核心：动态类型、智能指针、异步和多线程</title><rect class="rm-node" x="10" y="238" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="261" text-anchor="middle">手工绑定核心</text><text class="rm-state" x="125" y="280" text-anchor="middle">待发布</text></g><path class="rm-link" d="M125 293V313" marker-end="url(#rm-h-t)"/><g><title>自动绑定：编辑器里勾选插件，自动生成脚本 API，覆盖反射之外的 API</title><rect class="rm-node" x="10" y="316" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="339" text-anchor="middle">自动绑定</text><text class="rm-state" x="125" y="358" text-anchor="middle">待发布</text></g><path class="rm-link" d="M125 371V391" marker-end="url(#rm-h-t)"/><g><title>手工绑定包：按引擎插件划分的补充绑定，如 PCG、Niagara、Game Features、Common UI</title><rect class="rm-node" x="10" y="394" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="417" text-anchor="middle">手工绑定包</text><text class="rm-state" x="125" y="436" text-anchor="middle">待发布</text></g><path class="rm-tie" d="M270 108.0V490"/><path class="rm-tie" d="M240 108.0H270"/><path class="rm-tie" d="M240 186.0H270"/><path class="rm-tie" d="M240 264.0H270"/><path class="rm-tie" d="M240 342.0H270"/><path class="rm-tie" d="M240 420.0H270"/><g><title>在项目设置中选择字节码或半 AOT 打包，用命令行完成；让 AI 通过 MCP 辅助开发</title><rect class="rm-bar now" x="10" y="490" width="280" height="84" rx="10"/><text class="rm-name" x="150" y="518" text-anchor="middle" style="font-size:var(--fs-2)">开发工具（项目打包、AI 辅助开发）</text><text class="rm-state" x="150" y="540" text-anchor="middle">随各扩展一起推进</text><text class="rm-state" x="150" y="556" text-anchor="middle">已发布</text></g></svg><p class="start-note">注：本项目是一个独立游戏开发者利用 AI 组建 AI 团队来开发的项目，所有待发布的内容都已经解决了关键难题。但受限于算力和个人时间，还剩很多零碎的测试与验证，所以进度不做任何保证。如果有个人或团队希望参与开发，或者提供人力、物力支持，都十分<a href="#contact">欢迎</a>，你的支持能加速项目的推进。</p></section>
-<section class="origins" aria-labelledby="origins-title"><h2 id="origins-title">致谢</h2><p>soloAS 基于由 Hazelight 维护的 UE-AS fork（<a href="https://angelscript.hazelight.se/">UnrealEngine-Angelscript</a>）。感谢 Epic Games 优秀的开源工程，感谢 Hazelight 分享这项工作，感谢 <a href="https://www.angelcode.com/angelscript/">AngelScript</a> 语言作者 Andreas Jönsson。也感谢其他公开的第三方脚本项目的贡献者，以及任何对 UE Angelscript 直接或者间接有贡献的人。</p></section>
+}</code></pre></div><div class="code-panel" id="panel-door" role="tabpanel" aria-labelledby="tab-door" hidden><pre><code><span class="code-keyword">class</span> <span class="code-type">ADoor</span> : <span class="code-type">AActor</span>
+{
+    <span class="code-type">UFUNCTION</span>(<span class="code-arg">BlueprintOverride</span>)
+    <span class="code-keyword">void</span> BeginPlay()
+    {
+        <span class="code-keyword">int</span> Seconds = 3;
+        <span class="code-type">FTimerDynamicDelegate</span> Close;
+        Close.BindLambda([<span class="code-keyword">int</span> Seconds]() {
+            <span class="code-comment">// 3 秒后打印：Door closed after 3s</span>
+            Print(f"<span class="code-string">Door closed after {Seconds}s</span>");
+        });
+        System::SetTimer(Close, Seconds, <span class="code-keyword">false</span>);
+    }
+}</code></pre></div><div class="code-panel" id="panel-squad" role="tabpanel" aria-labelledby="tab-squad" hidden><pre><code><span class="code-keyword">class</span> <span class="code-type">ASquadMember</span> : <span class="code-type">AActor</span>
+{
+    <span class="code-comment">// 只观察指令，不持有它</span>
+    <span class="code-type">TWeakPtr</span>&lt;<span class="code-type">FVector</span>&gt; Order;
+
+    <span class="code-keyword">void</span> Follow(<span class="code-type">ALeader</span> Leader)
+    {
+        Order = <span class="code-type">TWeakPtr</span>&lt;<span class="code-type">FVector</span>&gt;(Leader.Command);
+    }
+
+    <span class="code-keyword">void</span> MoveOn()
+    {
+        <span class="code-type">TSharedPtr</span>&lt;<span class="code-type">FVector</span>&gt; Target = Order.Pin();
+        <span class="code-comment">// 打印：Moving to X=100.000 Y=0.000 Z=0.000</span>
+        <span class="code-keyword">if</span> (Target.IsValid()) Print(f"<span class="code-string">Moving to {Target.Get()}</span>");
+    }
+}</code></pre></div></div><div class="code-tabs" role="tablist" aria-label="脚本示例"><button class="code-tab" id="tab-chest" type="button" role="tab" aria-label="示例 1" aria-selected="true" aria-controls="panel-chest" tabindex="0"></button><button class="code-tab" id="tab-door" type="button" role="tab" aria-label="示例 2" aria-selected="false" aria-controls="panel-door" tabindex="-1"></button><button class="code-tab" id="tab-squad" type="button" role="tab" aria-label="示例 3" aria-selected="false" aria-controls="panel-squad" tabindex="-1"></button></div></figure></section>
+<section class="section" aria-labelledby="benefits-title"><h2 id="benefits-title">能做什么</h2><div class="benefits"><article class="benefit"><h3>使用要求</h3><p>使用原版 Unreal Engine，无需编译引擎，环境搭建简单。</p></article><article class="benefit"><h3>高速迭代</h3><p>即写即反馈，脚本自动重载，让开发更流畅。</p></article><article class="benefit"><h3>极致性能</h3><p>发布时可将支持的脚本编译为原生 C++，性能损失很低。</p></article><article class="benefit"><h3>超模脚本</h3><p>智能指针、裸指针、异步、多线程与 Lambda，让 AS 拥有近乎无限的可能。</p></article><article class="benefit"><h3>功能模组</h3><p>利用 AS 脚本的特性实现功能模组，像搭积木一样构建项目，支持热更新。</p></article><article class="benefit"><h3>自动绑定</h3><p>将 UE C++ 模块 API 自动转为脚本 API，覆盖广泛，反射系统之外的 API 也能转换。</p></article></div></section>
+<section class="section start" aria-labelledby="start-title"><div class="section-heading"><h2 id="start-title">从自己的项目开始</h2><a href="/docs/zh/overview.html">使用文档 ↗</a></div><ol class="steps"><li><h3>安装 soloAS</h3><p>从 <a href="https://github.com/cuviss-open/soloAS/releases/tag/v0.4.0">Release</a> 下载适用于当前 UE 版本的包，解压到项目的 <code>Plugins/soloAS/</code>。详见<a href="/docs/zh/requirements.html">安装步骤</a>。</p></li><li><h3>选择要用的功能</h3><p>按需启用 GAS、Enhanced Input 等绑定包，工具链可在编辑器内安装。</p></li><li><h3>写一个脚本</h3><p>把 <code>.as</code> 文件放进 <code>Script/</code>，保存即自动重载，直接在编辑器中测试。</p></li></ol><p class="start-note">注：建议使用受支持的原生 UE 的最新版本或者次新版本的最后一个补丁版本（如当前 UE 最新版本为 {{latest_ue}}，则建议使用 {{previous_ue}} 或 {{latest_ue}}）。本项目虽往前适配了更多兼容版本，但适配成本较高，后续维护不保证一直能支持更多老版本；而 UE 最新版本和次新版本因我自己在用，所以可受到长期滚动支持。</p></section>
+<section class="section roadmap" id="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">路线图</h2><p class="roadmap-note">路线图中的内容已全部发布。</p><svg class="rm-svg rm-wide" viewBox="0 0 1100 210" role="img" aria-label="路线图：插件核心、核心扩展、功能模组、手工绑定核心、自动绑定、手工绑定包和开发工具均已发布。"><defs><marker id="rm-h-w" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="rm-head" d="M0 0L8 4L0 8z"/></marker></defs><g><title>插件核心：脚本支持、GAS、Enhanced Input</title><rect class="rm-node now" x="0" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="80.0" y="35" text-anchor="middle">插件核心</text><text class="rm-state" x="80.0" y="54" text-anchor="middle">已发布</text></g><path class="rm-link" d="M163 38.0H185" marker-end="url(#rm-h-w)"/><g><title>核心扩展：脚本与蓝图共用接口、互相继承调用，使用蓝图结构体，带捕获的 lambda</title><rect class="rm-node now" x="188" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="268.0" y="35" text-anchor="middle">核心扩展</text><text class="rm-state" x="268.0" y="54" text-anchor="middle">已发布</text></g><path class="rm-link" d="M351 38.0H373" marker-end="url(#rm-h-w)"/><g><title>功能模组：可独立装载、卸载和更新的 Mod，函数体级别热补丁</title><rect class="rm-node now" x="376" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="456.0" y="35" text-anchor="middle">功能模组</text><text class="rm-state" x="456.0" y="54" text-anchor="middle">已发布</text></g><path class="rm-link" d="M539 38.0H561" marker-end="url(#rm-h-w)"/><g><title>手工绑定核心：动态类型、智能指针、异步和多线程</title><rect class="rm-node now" x="564" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="644.0" y="35" text-anchor="middle">手工绑定核心</text><text class="rm-state" x="644.0" y="54" text-anchor="middle">已发布</text></g><path class="rm-link" d="M727 38.0H749" marker-end="url(#rm-h-w)"/><g><title>自动绑定：编辑器里勾选插件，自动生成脚本 API，覆盖反射之外的 API</title><rect class="rm-node now" x="752" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="832.0" y="35" text-anchor="middle">自动绑定</text><text class="rm-state" x="832.0" y="54" text-anchor="middle">已发布</text></g><path class="rm-link" d="M915 38.0H937" marker-end="url(#rm-h-w)"/><g><title>手工绑定包：按引擎插件划分的补充绑定，如 PCG、Niagara、Game Features、Common UI</title><rect class="rm-node now" x="940" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="1020.0" y="35" text-anchor="middle">手工绑定包</text><text class="rm-state" x="1020.0" y="54" text-anchor="middle">已发布</text></g><path class="rm-tie" d="M268.0 66V128"/><path class="rm-tie" d="M456.0 66V128"/><path class="rm-tie" d="M644.0 66V128"/><path class="rm-tie" d="M832.0 66V128"/><path class="rm-tie" d="M1020.0 66V128"/><g><title>配置字节码和半 AOT 打包，另有命令行；让 AI 通过 MCP 辅助开发</title><rect class="rm-bar now" x="188" y="128" width="912" height="64" rx="10"/><text class="rm-name" x="644.0" y="154" text-anchor="middle">开发工具（项目打包、AI 辅助开发）</text><text class="rm-state" x="644.0" y="176" text-anchor="middle">已发布</text></g></svg><svg class="rm-svg rm-tall" viewBox="0 0 300 600" role="img" aria-label="路线图：插件核心、核心扩展、功能模组、手工绑定核心、自动绑定、手工绑定包和开发工具均已发布。"><defs><marker id="rm-h-t" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="rm-head" d="M0 0L8 4L0 8z"/></marker></defs><g><title>插件核心：脚本支持、GAS、Enhanced Input</title><rect class="rm-node now" x="10" y="4" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="27" text-anchor="middle">插件核心</text><text class="rm-state" x="125" y="46" text-anchor="middle">已发布</text></g><path class="rm-link" d="M125 59V79" marker-end="url(#rm-h-t)"/><g><title>核心扩展：脚本与蓝图共用接口、互相继承调用，使用蓝图结构体，带捕获的 lambda</title><rect class="rm-node now" x="10" y="82" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="105" text-anchor="middle">核心扩展</text><text class="rm-state" x="125" y="124" text-anchor="middle">已发布</text></g><path class="rm-link" d="M125 137V157" marker-end="url(#rm-h-t)"/><g><title>功能模组：可独立装载、卸载和更新的 Mod，函数体级别热补丁</title><rect class="rm-node now" x="10" y="160" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="183" text-anchor="middle">功能模组</text><text class="rm-state" x="125" y="202" text-anchor="middle">已发布</text></g><path class="rm-link" d="M125 215V235" marker-end="url(#rm-h-t)"/><g><title>手工绑定核心：动态类型、智能指针、异步和多线程</title><rect class="rm-node now" x="10" y="238" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="261" text-anchor="middle">手工绑定核心</text><text class="rm-state" x="125" y="280" text-anchor="middle">已发布</text></g><path class="rm-link" d="M125 293V313" marker-end="url(#rm-h-t)"/><g><title>自动绑定：编辑器里勾选插件，自动生成脚本 API，覆盖反射之外的 API</title><rect class="rm-node now" x="10" y="316" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="339" text-anchor="middle">自动绑定</text><text class="rm-state" x="125" y="358" text-anchor="middle">已发布</text></g><path class="rm-link" d="M125 371V391" marker-end="url(#rm-h-t)"/><g><title>手工绑定包：按引擎插件划分的补充绑定，如 PCG、Niagara、Game Features、Common UI</title><rect class="rm-node now" x="10" y="394" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="417" text-anchor="middle">手工绑定包</text><text class="rm-state" x="125" y="436" text-anchor="middle">已发布</text></g><path class="rm-tie" d="M270 108.0V490"/><path class="rm-tie" d="M240 108.0H270"/><path class="rm-tie" d="M240 186.0H270"/><path class="rm-tie" d="M240 264.0H270"/><path class="rm-tie" d="M240 342.0H270"/><path class="rm-tie" d="M240 420.0H270"/><g><title>配置字节码和半 AOT 打包，另有命令行；让 AI 通过 MCP 辅助开发</title><rect class="rm-bar now" x="10" y="490" width="280" height="84" rx="10"/><text class="rm-name" x="150" y="518" text-anchor="middle" style="font-size:var(--fs-2)">开发工具（项目打包、AI 辅助开发）</text><text class="rm-state" x="150" y="548" text-anchor="middle">已发布</text></g></svg></section><section class="origins" aria-labelledby="origins-title"><h2 id="origins-title">致谢</h2><p>soloAS 基于由 Hazelight 维护的 UE-AS fork（<a href="https://angelscript.hazelight.se/">UnrealEngine-Angelscript</a>）。感谢 Epic Games 优秀的开源工程，感谢 Hazelight 分享这项工作，感谢 <a href="https://www.angelcode.com/angelscript/">AngelScript</a> 语言作者 Andreas Jönsson。也感谢其他公开的第三方脚本项目的贡献者，以及任何对 UE Angelscript 直接或者间接有贡献的人。</p></section>
 <section class="conventions" aria-labelledby="conventions-title"><h2 id="conventions-title">贡献与回馈</h2><p>soloAS 开源。为了让项目获得开源回馈，我们诚恳提出致谢请求，并邀请你分享案例；两者都不具有强制性。欢迎在<a href="https://github.com/cuviss-open/soloAS">仓库</a>反馈问题、提交 issue，也欢迎更多人参与贡献。</p><div class="conventions-grid"><article><h3>致谢请求</h3><p>如果你的项目使用了 soloAS，希望你在鸣谢名单、商店页面、README 或官网中注明“使用了 soloAS”，并附上 <a href="https://soloas.cuviss.com">soloAS 网站</a>或<a href="https://github.com/cuviss-open/soloAS">项目仓库</a>的链接。这不是许可证的强制条款，我们很感谢这样的回馈。</p></article><article><h3>案例展示</h3><p>对于已公开并说明使用了 soloAS 的项目，我们可能将其列为使用案例，只展示项目名、简介和公开的截图或链接，不做误导性描述。项目方可随时要求修改或撤下，也欢迎主动告知项目可用于展示。</p></article></div></section>
 </main>
 {{footer}}
+<script>
+(() => {
+  const codeWindow = document.querySelector('.code-window');
+  if (!codeWindow) return;
+  const codePanels = codeWindow.querySelector('.code-panels');
+  const tabs = Array.from(codeWindow.querySelectorAll('[role="tab"]'));
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let selected = 0;
+  let elapsed = 0;
+  let lastTime = null;
+  let paused = false;
+  function select(index) {
+    selected = (index + tabs.length) % tabs.length;
+    elapsed = 0;
+    lastTime = null;
+    tabs.forEach((tab, i) => {
+      const active = i === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.style.setProperty('--progress', '0');
+      panels[i].hidden = !active;
+    });
+  }
+  function tick(time) {
+    if (!paused) {
+      if (lastTime !== null) elapsed += time - lastTime;
+      if (elapsed >= 6000) select(selected + 1);
+      if (!reducedMotion.matches) tabs[selected].style.setProperty('--progress', Math.min(elapsed / 6000, 1));
+      lastTime = time;
+    }
+    requestAnimationFrame(tick);
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(index));
+    tab.addEventListener('keydown', event => {
+      let next = selected;
+      if (event.key === 'ArrowRight') next++;
+      else if (event.key === 'ArrowLeft') next--;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      select(next);
+      tabs[selected].focus();
+    });
+  });
+  codePanels.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { paused = true; lastTime = null; } });
+  codePanels.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') { paused = false; lastTime = null; } });
+  requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>

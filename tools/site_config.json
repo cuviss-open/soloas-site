@@ -91,6 +91,10 @@
       "| AngelscriptRuntime (including the AngelScript library) | MIT; the AngelScript library itself is zlib |",
       "| AngelscriptGAS | Apache-2.0 or MIT, at your option |",
       "| AngelscriptEnhancedInput | MIT |",
+      "| The GameplayAbilities pack in SoloASPacks | Apache-2.0 or MIT, at your option |",
+      "| The EnhancedInput pack in SoloASPacks | MIT |",
+      "| libffi bundled in AutoBind | MIT |",
+      "| The ModKit signature verification, derived from TweetNaCl | Public domain |",
       "| Everything else in soloAS | MPL-2.0 |"
     ],
     "zh": [
@@ -99,6 +103,10 @@
       "| AngelscriptRuntime（包含 AngelScript 库） | MIT；其中 AngelScript 库为 zlib |",
       "| AngelscriptGAS | Apache-2.0 或 MIT，任选其一 |",
       "| AngelscriptEnhancedInput | MIT |",
+      "| SoloASPacks 的 GameplayAbilities 包 | Apache-2.0 或 MIT，任选其一 |",
+      "| SoloASPacks 的 EnhancedInput 包 | MIT |",
+      "| AutoBind 内置的 libffi | MIT |",
+      "| ModKit 的签名验证实现（源自 TweetNaCl） | 公有领域 |",
       "| soloAS 其他除上方外的所有内容 | MPL-2.0 |"
     ]
   }

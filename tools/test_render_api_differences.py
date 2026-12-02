@@ -84,6 +84,64 @@ class RenderApiDifferencesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'engine-distribution'):
             renderer.render(policy, 'en')
 
+    def test_extension_groups_count_exact_records_and_keep_pairs_together(self):
+        policy = self.policy()
+        policy['publicPresentation']['api-extension'] = {'zh': '扩展', 'en': 'Extensions'}
+
+        def entry(product, modules, record):
+            return {'category': 'api-extension', 'direction': 'added', 'collector': 'docs',
+                    'record': record, 'proof': {'provider': {'product': product, 'modules': modules},
+                                                'requiredEnabledModules': modules}}
+
+        records = policy['partitions']['fork']
+        records.extend([
+            entry('project/AngelscriptManualBindCore', ['AngelscriptManualBindCore'], 'type|FOne'),
+            entry('project/AngelscriptManualBindCore', ['AngelscriptManualBindCoreFoundation'], 'type|FTwo'),
+            entry('project/AngelscriptManualBindPlugins/SoloASPacks',
+                  ['AngelscriptGameFeaturesBindings', 'AngelscriptModularGameplayBindings'], 'type|FThree'),
+        ])
+        for language in ('zh', 'en'):
+            page = renderer.render(policy, language)
+            self.assertIn('| ManualBindCore | 2 |', page)
+            self.assertIn('| Game Features + Modular Gameplay | 1 |', page)
+            self.assertIn('| **合计** | 3 |' if language == 'zh' else '| **Total** | 3 |', page)
+            self.assertNotIn('AngelscriptManualBindCoreFoundation', page)
+            records.reverse()
+            self.assertEqual(page, renderer.render(policy, language))
+            records.reverse()
+        records.append(records[0])
+        with self.assertRaisesRegex(ValueError, 'Duplicate API extension'):
+            renderer.render(policy, 'en')
+        records.pop()
+        records[0]['direction'] = 'removed'
+        with self.assertRaisesRegex(ValueError, 'Unreviewed API extension scope'):
+            renderer.render(policy, 'en')
+
+    def test_extension_check_detects_same_count_replacement(self):
+        policy = self.policy()
+        policy['publicPresentation']['api-extension'] = {'zh': '扩展', 'en': 'Extensions'}
+        modules = ['AngelscriptAutoBindGenerator']
+        entry = {'category': 'api-extension', 'direction': 'added', 'collector': 'docs',
+                 'record': 'type|FOld', 'proof': {'provider': {'product': 'project/AngelscriptAutoBind', 'modules': modules},
+                                                  'requiredEnabledModules': modules}}
+        policy['partitions']['fork'].append(entry)
+        with tempfile.TemporaryDirectory() as temp, patch.object(renderer, 'ROOT', Path(temp)):
+            for language in ('zh', 'en'):
+                (Path(temp) / 'docs' / language).mkdir(parents=True)
+            path = Path(temp) / 'policy.json'
+            path.write_text(json.dumps(policy))
+            renderer.run(path)
+            renderer.run(path, check=True)
+            entries = policy['partitions']['fork']
+            for modified in ([], [entry, {**entry, 'record': 'type|FExtra'}], [{**entry, 'record': 'type|FNew'}]):
+                policy['partitions']['fork'] = modified
+                path.write_text(json.dumps(policy))
+                with self.subTest(modified=modified), self.assertRaisesRegex(ValueError, 'out of date'):
+                    renderer.run(path, check=True)
+            policy['partitions']['fork'] = entries
+            path.write_text(json.dumps(policy))
+            renderer.run(path, check=True)
+
     def test_default_table_and_counterpart_validation(self):
         policy = self.policy()
         new = 'global-function|VisualLogger|static void VisualLogger::LogArrow(FName CategoryName = FName ( "VisLogBP" ))'
