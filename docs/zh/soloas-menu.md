@@ -2,13 +2,16 @@
 
 编辑器的 **SoloAS** 菜单提供常用开发工具：
 
-- **项目打包**：配置打包方案、执行打包和检查结果，详见[项目打包](packaging.md)。
+- **项目打包**：打开 soloAS 打包设置、UE 打包设置或 UE Project Launcher，详见[项目打包](packaging.md)。
 - **AI 辅助开发**：复制 MCP 配置，连接支持 MCP 的 AI 工具，详见 [AI 辅助开发](ai-assisted.md)。
 - **[C++ Toolchain](requirements.md#c-工具链)**（仅 Windows）：查看和选择工具链、安装或卸载托管工具链。
+- **在 VS Code 中打开**：生成并打开脚本工作区，需启用 SoloAS Developer Tools，详见[代码编辑器](requirements.md#代码编辑器)。
+- **FeatureMods**：打开功能模组管理窗口，详见[功能模组](dynamic-modules.md#使用方式)。
+- **AutoBind**：打开自动绑定设置，刷新和编译项目绑定，详见[自动绑定](auto-binding.md)。
 
 ## Resave assets with empty engine version（重新保存引擎版本为空的资产）
 
-加载资产时出现 `Asset has been saved with empty engine version` 警告，可使用此项处理；从 UE-AS fork 迁移的项目较常遇到此问题，也可以直接点击通知中的 **Fix in one click**。此操作会重新保存项目内已保存引擎版本为空的资产。完成后，编辑器会报告成功、失败和跳过的数量。
+加载资产时出现 `Asset has been saved with empty engine version` 警告，可使用此项处理；从 UE-AS fork 迁移的项目较常遇到此问题。此操作会重新保存项目内已保存引擎版本为空的资产。完成后，编辑器会报告成功、失败和跳过的数量。
 
 ## Fix assets affected by load-time rebinding（修复加载时重新绑定影响的资产）
 

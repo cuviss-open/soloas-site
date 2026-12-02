@@ -50,6 +50,34 @@ Some native declarations in the following modules are identical on both sides. T
 - `TakeRecorderNamingTokens`
 - `TakeRecorderSources`
 
+## APIs provided by extension plugins
+
+These APIs come from soloAS binding plugins and are not part of the original UE-AS fork API. Availability depends on the enabled plugins and the build target. If a row lists two binding packs, enable both.
+
+The table summarizes API comparison records by plugin. An API may have two records, so these are not counts of unique APIs.
+
+<!-- api-extension-policy-sha256: e8b6886cf75f4eaa76bd795ab614a78b414e5daefcc23e31159e3b39f17b1288 -->
+
+| Provider | Comparison records |
+| --- | --- |
+| AutoBind | 4 |
+| Common UI | 2674 |
+| Enhanced Input | 2 |
+| Game Features | 406 |
+| Game Features + Modular Gameplay | 38 |
+| Gameplay Abilities | 519 |
+| Gameplay Graph | 501 |
+| ManualBindCore | 5042 |
+| Modular Gameplay | 257 |
+| Niagara | 36 |
+| PCG | 8 |
+| Property Binding Utils | 36 |
+| **Total** | 9523 |
+
+See [manual binding core](core-manual-bindings.md), [binding packs](manual-binding-packs.md), and [auto binding](auto-binding.md) for usage.
+
+See [how to use `UDataTable.ChangeRowStruct`](core-manual-bindings.md#data-table-row-types).
+
 ## Native call behavior
 
 ### UAvaShapeDynamicMeshBase::GetParametricMaterial

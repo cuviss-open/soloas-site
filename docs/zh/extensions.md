@@ -24,29 +24,20 @@ if (Target != nullptr)
 ```
 
 - 接口里的方法不用写 `UFUNCTION`，会自动注册为蓝图事件：蓝图可以调用，也可以在蓝图中实现。需要纯函数（蓝图中没有执行引脚，只用于取值）时写 `UFUNCTION(BlueprintPure)`。
-- 在类中实现接口方法时，写 `UFUNCTION(BlueprintOverride)`。
-- 没有默认方法体的接口方法，实现接口的类必须用 `UFUNCTION(BlueprintOverride)` 实现，否则编译报错。
+- 在类中实现接口方法时，使用 `UFUNCTION(BlueprintOverride)`。没有默认方法体的方法必须实现，否则脚本无法编译。
 - 带默认方法体的接口方法，类可以不重写，直接使用默认实现；修改默认方法体支持软重载。
 - 修改接口签名、增删接口方法或改变继承关系后，重启编辑器。
-- 新建脚本接口的打包和预编译使用尚未支持。
+- 使用脚本接口的项目可以打包；生成预编译数据时，请同时保留生成的核心扩展配套文件，并按[项目打包](packaging.md)检查交付包。
 
 ## 蓝图继承
 
 - 脚本可以继承蓝图父类。
-- 脚本可以继承蓝图接口，见 [UE 接口](#ue-接口)。
 
-继承蓝图父类时，先在项目 `Config/DefaultEngine.ini` 中给蓝图取一个名字，把路径换成你的蓝图资产路径：
-
-```ini
-[SoloASCoreExtensions]
-+BlueprintAliases=(Name=BP_Enemy,Path="/Game/Blueprints/BP_Enemy.BP_Enemy")
-```
+在 **Project Settings → Plugins → SoloAS Core Extensions** 的 **Blueprint Classes** 中添加一项：**Name** 填脚本使用的名字（例如 `BP_Enemy`），**Asset** 选择蓝图父类。修改后重启编辑器。
 
 脚本只用名字：
 
 ```angelscript
-import blueprint BP_Enemy;
-
 class UEnemy : BP_Enemy
 {
     UFUNCTION(BlueprintOverride)
@@ -58,24 +49,19 @@ class UEnemy : BP_Enemy
 
 ## 蓝图结构体
 
-在项目 `Config/DefaultEngine.ini` 中配置结构体的脚本名和资产路径：
+在 **Project Settings → Plugins → SoloAS Core Extensions** 的 **Blueprint Structs** 中添加一项：**Name** 填脚本使用的名字，**Asset** 选择用户创建的蓝图结构体。重启编辑器后，即可在 AngelScript 中将它用作类型和字段。
 
-```ini
-[SoloASCoreExtensions]
-+BlueprintStructBindings=(Name=FMyStruct,Path="/Game/Structs/ST_MyStruct.ST_MyStruct")
-```
-
-嵌套使用的蓝图结构体也要逐个登记。配置后重启编辑器；修改已被脚本使用的蓝图结构体后，也要重启编辑器。
+嵌套使用的蓝图结构体也要逐个登记；修改已被脚本使用的结构体后重启编辑器。
 
 ## 原生事件的父类实现
 
-重写原生事件时，可从脚本调用 Unreal 父类的原始实现，保留原生默认行为。
+在脚本中重写有原生实现的事件时，可以在对应的重写方法内使用 `Super::事件名(参数)` 调用父类实现，保留其默认行为。
 
 ## 委托和容器算法的 lambda
 
 使用显式捕获指定变量。按值捕获写类型和变量名；之后修改原变量，不会改变捕获的值。
 
-- 委托：为委托绑定 lambda，并记住当时的变量值。动态和原生委托都可使用：单个回调用 `BindLambda`，多播事件用 `AddLambda`。委托 lambda 使用有类型的值捕获，不支持空捕获、`this`、引用捕获或嵌套 lambda。
+- 委托：动态和原生委托都能绑定 lambda，单个回调用 `BindLambda`，多播事件用 `AddLambda`。不需要捕获变量时写 `[]`。委托 lambda 不支持 `[this]`、引用捕获、捕获初始化或嵌套 lambda。
 
 ```angelscript
 int Number = 17;
@@ -87,7 +73,13 @@ Timer.BindLambda([int Number, FString Text]() {
 System::SetTimer(Timer, 0.1f, false);   // 稍后执行一次。
 ```
 
-- 容器算法：数组支持 `Sort`、`StableSort`、`FilterByPredicate`、`FindByPredicate`、`IndexOfByPredicate`、`ContainsByPredicate` 和 `RemoveAll`；集合及映射支持 `FilterByPredicate`，映射还支持 `KeySort`、`ValueSort`。算法同步执行，支持空捕获、显式值捕获、局部变量的显式引用捕获；对象实例方法还支持 `[this]`。不支持 `[&]`、捕获初始化或嵌套 lambda。
+容器算法可以直接用 lambda 表达排序或筛选条件：
+
+- 排序：数组用 `Sort`、`StableSort`，映射用 `KeySort`、`ValueSort`。
+- 查找与判断：数组用 `FindByPredicate`、`FindLastByPredicate`、`IndexOfByPredicate`、`ContainsByPredicate`。
+- 过滤与删除：使用 `FilterByPredicate`、`RemoveAll`、`RemoveAllSwap`。
+
+集合及映射也支持 `FilterByPredicate`。这些算法同步执行。可以使用空捕获 `[]`、显式值捕获和局部变量的显式引用捕获（如 `[int& Count]`）；在 UObject 脚本类的实例方法中还可使用 `[this]`。不支持 `[&]`、捕获初始化或嵌套 lambda。
 
 ```angelscript
 TArray<int> Values;
@@ -99,17 +91,24 @@ int Direction = -1;
 Values.Sort([int Direction](int A, int B) { return Direction * A < Direction * B; });
 ```
 
+筛选符合条件的元素：
+
+```angelscript
+int Minimum = 2;
+TArray<int> Matching = Values.FilterByPredicate([int Minimum](int Value) { return Value >= Minimum; });
+```
+
 ## 删除脚本类的回收
 
 重载后，已删除且没有存活实例的脚本类会自动回收；仍有存活实例的类会保留。
 
 ## 按需关闭功能
 
-启用核心扩展插件后，以上能力默认开启。插件默认配置位于 `Config/Engine.ini`；项目设置写在项目 `Config/DefaultEngine.ini`，例如关闭带捕获的 lambda：
+以上能力默认开启，插件默认配置位于 `Config/Engine.ini`。修改开关后需重启编辑器；涉及脚本接口、蓝图结构体、蓝图继承或带捕获 lambda 的配置变更，还需为 Game/cook 重新生成绑定和预编译缓存。也可以只关闭带捕获的 lambda，在项目 `Config/DefaultEngine.ini` 中写：
 
 ```ini
 [SoloASCoreExtensions]
 bEnableExplicitCaptureLambda=false
 ```
 
-脚本接口、蓝图结构体、蓝图继承和已删除脚本类回收分别由 `bEnableScriptInterfaces`、`bEnableBlueprintStructs`、`bEnableBlueprintInheritance` 和 `bEnableRemovedScriptClassReclamation` 独立控制。更改设置后重启编辑器，并重新生成预编译缓存。
+脚本接口、蓝图结构体、蓝图继承和已删除脚本类回收分别由 `bEnableScriptInterfaces`、`bEnableBlueprintStructs`、`bEnableBlueprintInheritance` 和 `bEnableRemovedScriptClassReclamation` 独立控制。

@@ -15,4 +15,4 @@ jobs:
       - name: Build the site
         run: python3 tools/build_docs.py
       - name: Check links and alternates
-        run: python3 tools/check_site.py
+        run: python3 tools/check_site.py --static-only

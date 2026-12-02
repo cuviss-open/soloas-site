@@ -7,6 +7,7 @@ allowed as extras. Local pre-release gate; needs the dev branch in the same repo
 """
 import argparse
 import ast
+import json
 import re
 import subprocess
 import sys
@@ -45,7 +46,8 @@ def main():
     dev_text = subprocess.run(["git", "show", f"{args.dev_ref}:tools/build_docs.py"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     dev_nav = literal_block(dev_text, "DOC_NAV")
     cur_nav = literal_block((ROOT / "tools/build_docs.py").read_text(), "DOC_NAV")
-    pending_keys = [item[1] for item in cur_nav if item[0] == "pending"]
+    released = set(json.loads((ROOT / "tools/data/releases.json").read_text(encoding="utf-8"))["releasedPages"])
+    pending_keys = [item[1] for item in cur_nav if item[0] == "pending" and item[1] not in released]
     problems = []
 
     for lang in ("zh", "en"):
