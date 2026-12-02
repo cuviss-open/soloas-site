@@ -2,6 +2,7 @@
 """Render reviewed API differences from the product policy; fail on unknown forms."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -81,13 +82,45 @@ def distribution_examples(rows, limit=5):
     return selected
 
 
+def extension_groups(entries):
+    """Group exact policy entries by user-facing plugin (or required pair)."""
+    packs = ('Common UI', 'Enhanced Input', 'Game Features', 'Gameplay Abilities', 'Gameplay Graph',
+             'Modular Gameplay', 'Niagara', 'PCG', 'Property Binding Utils')
+    pack_names = {'Angelscript' + name.replace(' ', '') + 'Bindings': name for name in packs}
+    counts, records = {}, set()
+    for entry in entries:
+        proof = entry['proof']
+        provider = proof['provider']
+        product, modules = provider['product'], proof['requiredEnabledModules']
+        if entry['direction'] != 'added' or modules != sorted(set(provider['modules'])) or not modules:
+            raise ValueError('Unreviewed API extension scope')
+        if product == 'project/AngelscriptManualBindCore' and len(modules) == 1 and modules[0] in (
+                'AngelscriptManualBindCore', 'AngelscriptManualBindCoreEditor', 'AngelscriptManualBindCoreFoundation'):
+            name = 'ManualBindCore'
+        elif product == 'project/AngelscriptAutoBind' and modules == ['AngelscriptAutoBindGenerator']:
+            name = 'AutoBind'
+        elif product == 'project/AngelscriptManualBindPlugins/SoloASPacks' and all(m in pack_names for m in modules):
+            name = ' + '.join(pack_names[m] for m in modules)
+        else:
+            raise ValueError('Unreviewed API extension provider')
+        collector, record = entry['collector'], entry['record']
+        if not ((collector == 'docs' and isinstance(record, str)) or (collector == 'db' and isinstance(record, dict))):
+            raise ValueError('API extension requires an exact collector record')
+        key = (collector, json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(',', ':')))
+        if key in records:
+            raise ValueError('Duplicate API extension record')
+        records.add(key)
+        counts[name] = counts.get(name, 0) + 1
+    return counts
+
+
 def render(policy, language):
     entries = policy['partitions']['fork']
     presentation = policy['publicPresentation']
     groups = {}
     for entry in entries:
         category = entry['category']
-        if category not in ('upstream-bug-fix', 'non-api-engine-distribution', 'non-api-loading-timing'):
+        if category not in ('upstream-bug-fix', 'non-api-engine-distribution', 'non-api-loading-timing', 'api-extension'):
             raise ValueError(f'Unreviewed public difference category: {category}')
         if category not in presentation:
             raise ValueError(f'No public presentation for {category}')
@@ -201,6 +234,29 @@ def render(policy, language):
                   (f'共 {len(modules)} 个模块；以下为例子。' if language == 'zh' else f'{len(modules)} modules in total; examples are shown below.'), '']
         lines.extend(f'- `{module}`' for module in sorted(modules)[:5])
         lines.append('')
+    extensions = groups.get('api-extension', [])
+    if extensions:
+        providers = extension_groups(extensions)
+        # A compact page must still go stale on equal-count record changes.
+        records = sorted(json.dumps(entry, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+                         for entry in extensions)
+        digest = hashlib.sha256('\n'.join(records).encode()).hexdigest()
+        lines += ['## 扩展插件提供的 API' if language == 'zh' else '## APIs provided by extension plugins', '',
+                  ('这些接口由 soloAS 的绑定插件提供，不是 UE-AS fork 原有接口。接口是否可用取决于项目启用的插件与目标；同一行列出两个绑定包时，须同时启用。' if language == 'zh' else
+                   'These APIs come from soloAS binding plugins and are not part of the original UE-AS fork API. Availability depends on the enabled plugins and the build target. If a row lists two binding packs, enable both.'), '',
+                  ('下表按插件汇总 API 比对记录。同一接口可能有两条记录，因此这些数字不是唯一接口的数量。' if language == 'zh' else
+                   'The table summarizes API comparison records by plugin. An API may have two records, so these are not counts of unique APIs.'), '',
+                  f'<!-- api-extension-policy-sha256: {digest} -->', '',
+                  ('| 提供插件 | 比对记录数 |' if language == 'zh' else '| Provider | Comparison records |'),
+                  '| --- | --- |']
+        for name, count in sorted(providers.items()):
+            lines.append(f'| {name} | {count} |')
+        lines += [(f'| **合计** | {len(extensions)} |' if language == 'zh' else f'| **Total** | {len(extensions)} |'), '',
+                  ('用法见[手工绑定核心](core-manual-bindings.md)、[绑定包](manual-binding-packs.md)和[自动绑定](auto-binding.md)。' if language == 'zh' else
+                   'See [manual binding core](core-manual-bindings.md), [binding packs](manual-binding-packs.md), and [auto binding](auto-binding.md) for usage.'), '']
+        if 'ManualBindCore' in providers:
+            lines += [('[`UDataTable.ChangeRowStruct` 用法](core-manual-bindings.md#数据表行类型)。' if language == 'zh' else
+                       'See [how to use `UDataTable.ChangeRowStruct`](core-manual-bindings.md#data-table-row-types).'), '']
     residuals = [item for item in policy.get('nativeCallResiduals', [])
                  if policy.get('engineVersion', '5.8.4') in item['ueVersions']]
     if residuals:

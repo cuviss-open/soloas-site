@@ -24,29 +24,20 @@ if (Target != nullptr)
 ```
 
 - Interface methods need no `UFUNCTION`; they are registered as Blueprint events automatically, so Blueprints can call and implement them. Add `UFUNCTION(BlueprintPure)` for a pure function (no execution pins in Blueprints; used to read values).
-- Implement an interface method in a class with `UFUNCTION(BlueprintOverride)`.
-- A class that implements an interface must implement every method without a default body using `UFUNCTION(BlueprintOverride)`; otherwise compilation fails.
+- Use `UFUNCTION(BlueprintOverride)` when implementing an interface method in a class. You must implement methods that have no default body, or the script will not compile.
 - Methods with a default body may be left unimplemented; the class then uses the default. Changing a default method body supports soft reload.
 - Restart the editor after changing interface signatures, adding or removing methods, or changing inheritance.
-- Packaging and precompiled use of newly declared script interfaces are not yet supported.
+- Projects using script interfaces can be packaged. Keep the generated core extension companion files with the precompiled data, and check the delivered package as described in [Packaging](packaging.md).
 
 ## Blueprint inheritance
 
 - A script can inherit a Blueprint parent.
-- A script can inherit a Blueprint interface; see [UE interfaces](#ue-interfaces).
 
-To inherit a Blueprint parent, first give the Blueprint a name in the project's `Config/DefaultEngine.ini`, replacing the path with your Blueprint asset path:
-
-```ini
-[SoloASCoreExtensions]
-+BlueprintAliases=(Name=BP_Enemy,Path="/Game/Blueprints/BP_Enemy.BP_Enemy")
-```
+Under **Project Settings → Plugins → SoloAS Core Extensions**, add an entry to **Blueprint Classes**. Enter the script name (for example, `BP_Enemy`) in **Name** and select the Blueprint parent in **Asset**. Restart the editor after changing it.
 
 The script uses only the name:
 
 ```angelscript
-import blueprint BP_Enemy;
-
 class UEnemy : BP_Enemy
 {
     UFUNCTION(BlueprintOverride)
@@ -58,24 +49,17 @@ Scripts can call Blueprint functions. Overrides are limited to events declared i
 
 ## Blueprint structs
 
-Map a user-created Blueprint struct in the project `Config/DefaultEngine.ini`:
-
-```ini
-[SoloASCoreExtensions]
-+BlueprintStructBindings=(Name=FMyStruct,Path="/Game/Structs/ST_MyStruct.ST_MyStruct")
-```
-
-Register every nested Blueprint struct separately. Restart the editor after changing the configuration or editing a struct used by scripts.
+Under **Project Settings → Plugins → SoloAS Core Extensions**, add an entry to **Blueprint Structs**. Enter the script name in **Name** and select the user-created Blueprint struct in **Asset**. Restart the editor, then use it as a type or field in AngelScript. Register nested Blueprint structs separately. Restart the editor after changing the configuration or a struct used by scripts.
 
 ## Call the parent implementation of native events
 
-When overriding a native event, call its original Unreal parent implementation from script to preserve the native default behavior.
+When overriding an event with a native implementation, call `Super::EventName(arguments)` inside the matching script override to retain the parent's default behavior.
 
 ## Lambdas for delegates and container algorithms
 
 Use explicit captures to select variables. For value captures, write the type and name; changing the original variable later does not change the captured value.
 
-- Delegates: bind a lambda to a delegate and remember the current variable values. Both dynamic and native delegates are supported: use `BindLambda` for a single callback and `AddLambda` for a multicast event. Delegate lambdas use typed value captures; empty captures, `this`, reference captures and nested lambdas are unsupported.
+- Delegates: both dynamic and native delegates accept lambdas. Use `BindLambda` for a single callback and `AddLambda` for a multicast event. Use `[]` when no variables are needed. Delegate lambdas do not support `[this]`, reference captures, capture initializers or nested lambdas.
 
 ```angelscript
 int Number = 17;
@@ -87,7 +71,13 @@ Timer.BindLambda([int Number, FString Text]() {
 System::SetTimer(Timer, 0.1f, false);   // Run once later.
 ```
 
-- Container algorithms: arrays support `Sort`, `StableSort`, `FilterByPredicate`, `FindByPredicate`, `IndexOfByPredicate`, `ContainsByPredicate` and `RemoveAll`; sets and maps support `FilterByPredicate`, and maps also support `KeySort` and `ValueSort`. Algorithms run synchronously and accept empty captures, explicit value captures and explicit references to locals; object instance methods also accept `[this]`. `[&]`, capture initializers and nested lambdas are unsupported.
+Use a lambda to express the condition for a container operation:
+
+- Sorting: `Sort` and `StableSort` for arrays; `KeySort` and `ValueSort` for maps.
+- Lookup and checks: `FindByPredicate`, `FindLastByPredicate`, `IndexOfByPredicate` and `ContainsByPredicate` for arrays.
+- Filtering and removal: `FilterByPredicate`, `RemoveAll` and `RemoveAllSwap`.
+
+Sets and maps also support `FilterByPredicate`. These algorithms run synchronously. They accept `[]`, explicit value captures and explicit references to local variables, such as `[int& Count]`. Instance methods of UObject script classes also support `[this]`. `[&]`, capture initializers and nested lambdas are unsupported.
 
 ```angelscript
 TArray<int> Values;
@@ -99,17 +89,24 @@ int Direction = -1;
 Values.Sort([int Direction](int A, int B) { return Direction * A < Direction * B; });
 ```
 
+Filter elements that match a condition:
+
+```angelscript
+int Minimum = 2;
+TArray<int> Matching = Values.FilterByPredicate([int Minimum](int Value) { return Value >= Minimum; });
+```
+
 ## Reclaim removed script classes
 
 After reload, removed script classes with no live instances are reclaimed automatically; classes with live instances are retained.
 
 ## Turn features off as needed
 
-These features are on by default. Plugin defaults are in `Config/Engine.ini`; put project settings in the project's `Config/DefaultEngine.ini`, for example to disable capturing lambdas:
+These features are on by default; plugin defaults are in `Config/Engine.ini`. Restart the editor after changing a switch. Changes to script interfaces, Blueprint structs, Blueprint inheritance or capturing lambdas also require regenerated bindings and precompiled caches for Game/cook. To turn off only lambdas with captures, add this to the project's `Config/DefaultEngine.ini`:
 
 ```ini
 [SoloASCoreExtensions]
 bEnableExplicitCaptureLambda=false
 ```
 
-Script interfaces, Blueprint structs, Blueprint inheritance and removed script class reclamation are controlled independently by `bEnableScriptInterfaces`, `bEnableBlueprintStructs`, `bEnableBlueprintInheritance` and `bEnableRemovedScriptClassReclamation`, respectively. Restart the editor and regenerate precompiled caches after changing settings.
+Script interfaces, Blueprint structs, Blueprint inheritance and removed script class reclamation are controlled independently by `bEnableScriptInterfaces`, `bEnableBlueprintStructs`, `bEnableBlueprintInheritance` and `bEnableRemovedScriptClassReclamation`, respectively.

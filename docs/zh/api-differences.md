@@ -50,6 +50,34 @@ VisualLogger::LogArrow(WorldContextObject, SegmentStart, SegmentEnd, Text);
 - `TakeRecorderNamingTokens`
 - `TakeRecorderSources`
 
+## 扩展插件提供的 API
+
+这些接口由 soloAS 的绑定插件提供，不是 UE-AS fork 原有接口。接口是否可用取决于项目启用的插件与目标；同一行列出两个绑定包时，须同时启用。
+
+下表按插件汇总 API 比对记录。同一接口可能有两条记录，因此这些数字不是唯一接口的数量。
+
+<!-- api-extension-policy-sha256: e8b6886cf75f4eaa76bd795ab614a78b414e5daefcc23e31159e3b39f17b1288 -->
+
+| 提供插件 | 比对记录数 |
+| --- | --- |
+| AutoBind | 4 |
+| Common UI | 2674 |
+| Enhanced Input | 2 |
+| Game Features | 406 |
+| Game Features + Modular Gameplay | 38 |
+| Gameplay Abilities | 519 |
+| Gameplay Graph | 501 |
+| ManualBindCore | 5042 |
+| Modular Gameplay | 257 |
+| Niagara | 36 |
+| PCG | 8 |
+| Property Binding Utils | 36 |
+| **合计** | 9523 |
+
+用法见[手工绑定核心](core-manual-bindings.md)、[绑定包](manual-binding-packs.md)和[自动绑定](auto-binding.md)。
+
+[`UDataTable.ChangeRowStruct` 用法](core-manual-bindings.md#数据表行类型)。
+
 ## 原生调用行为
 
 ### UAvaShapeDynamicMeshBase::GetParametricMaterial

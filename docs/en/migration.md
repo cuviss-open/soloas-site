@@ -14,14 +14,13 @@ Remove duplicate old UE-AS plugins only from the migration copy and the target s
 
 ## 4. Enable the plugins
 
-Confirm that the `Angelscript` plugin is enabled; its required dependencies are enabled automatically. Enable GAS and Enhanced Input as needed.
+Confirm that soloAS core scripting support is enabled. Enable GAS and Enhanced Input as needed.
 
 ## 5. Fix compile problems
 
-1. **Rebuild the project**: a delivery build also needs the cache regenerated.
-2. **Fix compile and dependency problems**: if you hit compile problems, fix them as the messages direct.
-3. **Fix asset warnings**: for `Asset has been saved with empty engine version`, use [Resave assets with empty engine version in the SoloAS menu](soloas-menu.md), or click **Fix in one click** in the notification. Save the affected assets and check loading again.
+1. **Rebuild the project** and check script compilation errors. For missing APIs, confirm that the corresponding plugins and binding packs are enabled, then adjust scripts using the [API differences](api-differences.md). Before shipping, regenerate caches as described in [Packaging](packaging.md).
+2. **Fix asset warnings**: for `Asset has been saved with empty engine version`, use SoloAS → Resave assets with empty engine version. The action saves those assets itself; when it finishes, check loading again.
 
 ## 6. Run the project and test for real
 
-Verify your existing AS scripts, hot reload, and the GAS and Enhanced Input you enable as the project needs, then run in PIE and run a packaged build and test it, going through the full flow.
+In PIE, check the Blueprint inheritance, hot reload, input and GAS features your project uses. Then launch the packaged game and verify the same gameplay flow.

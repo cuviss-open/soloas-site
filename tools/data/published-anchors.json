@@ -1,0 +1,45 @@
+{
+  "en": {
+    "dynamic-modules": {
+      "the-three-kinds-of-modules-and-trust": "signing-official-mods-and-restricting-player-mods"
+    },
+    "features": {
+      "core": "angelscript-plugin-core",
+      "developer-tools": "packaging",
+      "upcoming-features": "manual-binding-core"
+    },
+    "manual-binding-packs": {
+      "soloaspacks-add-bindings-for-features-you-use-coming-soon": "soloaspacks-add-bindings-for-features-you-use"
+    },
+    "packaging": {
+      "packaging-entry-points": "package-from-the-editor-menu"
+    },
+    "ue-version-differences": {
+      "01x-supports-ue-5458": "01x-supports-ue-544584",
+      "02x-historical-version-supports-ue-57-58": "02x-historical-version-supports-ue-574-584",
+      "03x-current-version-supports-ue-57-58": "03x-historical-version-supports-ue-574-584"
+    }
+  },
+  "zh": {
+    "dynamic-modules": {
+      "模块的三类与信任": "官方-mod-的签名与玩家-mod-的权限"
+    },
+    "features": {
+      "核心": "angelscript插件核心",
+      "开发工具": "项目打包",
+      "后续功能": "手工绑定核心",
+      "功能模组": "功能模组feature-mod"
+    },
+    "manual-binding-packs": {
+      "soloaspacks补充你正在用的功能待发布": "soloaspacks补充你正在用的功能"
+    },
+    "packaging": {
+      "打包入口": "使用编辑器菜单打包"
+    },
+    "ue-version-differences": {
+      "01x支持-ue-5458": "01x支持-ue-544584",
+      "02x历史版本-支持-ue-5758": "02x历史版本-支持-ue-574584",
+      "03x当前版本-支持-ue-5758": "03x历史版本-支持-ue-574584"
+    }
+  }
+}

@@ -1,7 +1,13 @@
+import argparse
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import json
+parser = argparse.ArgumentParser(description='Check the website and its committed release candidate.')
+mode = parser.add_mutually_exclusive_group(required=True)
+mode.add_argument('--allowlist', type=Path, help='Internal release: committed website release allowlist JSON')
+mode.add_argument('--static-only', action='store_true', help='Public CI: check the site using the committed release notes cache')
+args = parser.parse_args()
 root=Path(__file__).resolve().parents[1]/'site'
 class Page(HTMLParser):
  def __init__(self,path):
@@ -68,6 +74,49 @@ try:
  render_release.run(check=True)
 except (ValueError, StopIteration, KeyError) as exc:
  errors.append(f'release asset or license mismatch: {exc}')
-report={'pages':len(pages),'local_links':checked,'problems':len(errors),'errors':errors}
+import check_features
+errors.extend(check_features.check(root.parent))
+import check_release_notes
+cache = json.loads(check_release_notes.CACHE.read_text()) if args.static_only else check_release_notes.load_cache()
+errors.extend(check_release_notes.check(root.parent, cache, json.loads(check_release_notes.EXCEPTIONS.read_text())))
+# The release gate checks the exact committed candidate and its registered release points.
+def check_release_guard(repository, allowlist, report):
+ import hashlib
+ import subprocess
+ guard = Path('release-guard')
+ try:
+  allowlist = allowlist.resolve()
+  data = allowlist.read_bytes()
+  if json.loads(data).get('repository') != 'website':
+   return ['release guard failed: release allowlist is not for website']
+  allowlist_sha256 = hashlib.sha256(data).hexdigest()
+  candidate = subprocess.run(['git', '-C', str(repository), 'rev-parse', '--verify', 'HEAD^{commit}'], capture_output=True, text=True, check=True).stdout.strip()
+  dirty = subprocess.run(['git', '-C', str(repository), 'diff', '--quiet', 'HEAD', '--'], capture_output=True)
+  if dirty.returncode not in (0, 1):
+   return ['release guard failed: cannot inspect tracked working tree']
+  worktree_errors = ['release guard failed: tracked working tree differs from checked HEAD'] if dirty.returncode else []
+  result = subprocess.run([str(guard), 'release', '--repo', 'website', '--repo-path', str(repository),
+                           '--candidate', candidate, '--allowlist', str(allowlist), '--json'], capture_output=True, text=True)
+  if result.returncode:
+   try:
+    receipt = json.loads(result.stdout)
+    details = receipt.get('errors', [])
+    details += [f"{f['kind']}: {f['path']}" for f in receipt.get('findings', [])]
+    return worktree_errors + ['release guard failed: ' + ('; '.join(details) or result.stderr.strip() or 'no diagnostic')]
+   except (ValueError, KeyError, TypeError):
+    return worktree_errors + ['release guard failed: invalid receipt: ' + (result.stderr.strip() or result.stdout.strip())]
+  receipt = json.loads(result.stdout)
+  if not receipt.get('ok') or not any(c.get('name') == 'website' and c.get('candidate') == candidate for c in receipt.get('checks', [])):
+   return worktree_errors + ['release guard failed: receipt does not confirm the website HEAD']
+  if receipt.get('allowlist_sha256') != allowlist_sha256 or hashlib.sha256(allowlist.read_bytes()).hexdigest() != allowlist_sha256:
+   return worktree_errors + ['release guard failed: receipt does not confirm the website allowlist hash']
+  report['allowlist_sha256'] = allowlist_sha256
+  return worktree_errors
+ except (OSError, subprocess.CalledProcessError, ValueError, TypeError, AttributeError) as exc:
+  return [f'release guard failed: {exc}']
+report={'pages':len(pages),'local_links':checked}
+if not args.static_only:
+ errors.extend(check_release_guard(root.parent, args.allowlist, report))
+report.update(problems=len(errors), errors=errors)
 root.joinpath('links.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps(report,ensure_ascii=False));raise SystemExit(bool(errors))

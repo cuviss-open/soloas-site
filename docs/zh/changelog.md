@@ -1,5 +1,28 @@
 # 更新日志
 
+## 0.4.0 · UE 5.7.4–5.8.4
+
+### 版本支持
+
+- 当前版本支持 UE 5.7.4 和 5.8.4。
+- 历史版本支持在 0.1.x（UE 5.4.4–5.8.4）；本次更新不包含对其的修复。
+- 更多 soloAS 信息请访问：[soloAS 首页](https://soloas.cuviss.com/zh/)、[使用文档](https://soloas.cuviss.com/docs/zh/overview.html)。
+
+### 新增功能
+
+- 手工绑定核心：脚本可直接使用动态类型、智能指针、异步任务和多线程并行计算。
+- AutoBind：在项目设置里勾选要用的引擎模块、引擎插件和项目自己的 C++ 插件，自动生成脚本可直接调用的接口。
+- SoloASPacks 为 PCG、Niagara、Game Features、Common UI、Gameplay Abilities、Enhanced Input、Gameplay Graph、Modular Gameplay 和 Property Binding Utils 提供可选绑定。
+- 没有 USTRUCT 的普通 C++ 结构体也能作为脚本类的属性，并支持蓝图拆分和组装、细节面板编辑和随资产保存。
+
+### 其他说明
+
+- AutoBind 和绑定包用于原版 Unreal Engine + soloAS，不用于 UE-AS fork。
+- 暂不提供 Mac 支持。
+- 已知待优化：部分带引用参数、指针参数，或返回引用、指针、智能指针的 C++ 接口，AutoBind 还不会生成绑定；跳过原因可在 AutoBind 设置页的 Binding declarations 里查看。
+- 后续将增加更多 C++ API 的绑定覆盖面。
+- 已知待优化：更改 AutoBind 勾选内容或插件后重新生成绑定耗时较长，勾选范围大时尤其明显。
+
 ## 0.3.0 · UE 5.7.4–5.8.4
 
 ### 版本支持
