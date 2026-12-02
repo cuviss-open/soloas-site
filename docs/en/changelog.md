@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.0 · UE 5.7.4–5.8.4
+
+### Version support
+
+- This release supports UE 5.7.4 and 5.8.4.
+- Earlier UE versions are supported by 0.1.x (UE 5.4.4–5.8.4); this release does not include fixes for it.
+- For more about soloAS, visit: [soloAS home](https://soloas.cuviss.com/), [Docs](https://soloas.cuviss.com/docs/en/overview.html).
+
+### New features
+
+- Manual binding core: scripts can use dynamic types, smart pointers, asynchronous tasks and multithreaded parallel computation.
+- AutoBind: tick the engine modules, engine plugins and your own C++ plugins in Project Settings to generate script APIs for them.
+- SoloASPacks provides optional bindings for PCG, Niagara, Game Features, Common UI, Gameplay Abilities, Enhanced Input, Gameplay Graph, Modular Gameplay and Property Binding Utils.
+- Plain C++ structs without USTRUCT can be script class properties, with Blueprint split and make, Details panel editing and saving with the asset.
+
+### Other notes
+
+- AutoBind and the packs are for stock Unreal Engine + soloAS, not the UE-AS fork.
+- Mac is not supported for now.
+- Known issue to be improved: AutoBind does not yet generate bindings for some C++ functions that take reference or pointer parameters, or that return references, pointers or smart pointers. The AutoBind settings page shows why each one was skipped under Binding declarations.
+- Later releases will extend binding coverage to more C++ APIs.
+- Known issue to be improved: regenerating bindings after changing the AutoBind selection or plugins takes a long time, especially with a large selection.
+
 ## 0.3.0 · UE 5.7.4–5.8.4
 
 ### Version support

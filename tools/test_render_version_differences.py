@@ -14,7 +14,7 @@ class VersionDifferencesTest(unittest.TestCase):
             self.assertIn('| 5.4 | Legacy |', result)
             self.assertNotIn('For 0.1.3.', result)
             self.assertNotIn('For 0.2.0.', result)
-            self.assertEqual(result.count('\n## '), 3)
+            self.assertEqual(result.count('\n## '), 4)
             from build_docs import render
             body, _ = render(result)
             import re

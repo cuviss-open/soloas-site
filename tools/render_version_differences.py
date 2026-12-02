@@ -13,25 +13,27 @@ def compose(current, legacy, language):
     def content(document, section=0):
         parts = document.split('\n', 6)
         body = parts[6]  # Skip the generated marker, title and release sentence.
-        suffix = (('（0.2.x）' if language == 'zh' else ' (0.2.x)') if section == 1 else ('（0.1.x）' if language == 'zh' else ' (0.1.x)') if section == 2 else '')
+        suffix = (('（0.3.x）' if language == 'zh' else ' (0.3.x)') if section == 1 else ('（0.2.x）' if language == 'zh' else ' (0.2.x)') if section == 2 else ('（0.1.x）' if language == 'zh' else ' (0.1.x)') if section == 3 else '')
         return '\n'.join('#' + line + suffix if line.startswith('## ') else line
                          for line in body.split('\n')).strip()
 
     title = current.split('\n')[2]
+    release_data = json.loads((ROOT / 'tools/data/releases.json').read_text(encoding='utf-8'))
+    version = release_data['documentationRelease']
+    release = next(r for r in release_data['releases'] if r['version'] == version)
+    versions = release['engineVersion'].split(', ')
     if language == 'zh':
-        intro = '本页按 soloAS 版本分节。'
-        headings = ('0.3.x（当前版本 · 支持 UE 5.7、5.8）', '0.2.x（历史版本 · 支持 UE 5.7、5.8）', '0.1.x（支持 UE 5.4–5.8）')
-        labels = ('0.3.x（当前，支持 UE 5.7、5.8）', headings[1], headings[2])
+        headings = (f'{version}（当前版本 · 支持 UE {versions[0]}、{versions[1]}）', '0.3.x（历史版本 · 支持 UE 5.7.4、5.8.4）', '0.2.x（历史版本 · 支持 UE 5.7.4、5.8.4）', '0.1.x（支持 UE 5.4.4–5.8.4）')
+        labels = headings
     else:
-        intro = 'This page is organized by soloAS version.'
-        headings = ('0.3.x (current version · supports UE 5.7, 5.8)', '0.2.x (historical version · supports UE 5.7, 5.8)', '0.1.x (supports UE 5.4–5.8)')
-        labels = ('0.3.x (current, supports UE 5.7, 5.8)', headings[1], headings[2])
+        headings = (f'{version} (current version · supports UE {versions[0]}, {versions[1]})', '0.3.x (historical version · supports UE 5.7.4, 5.8.4)', '0.2.x (historical version · supports UE 5.7.4, 5.8.4)', '0.1.x (supports UE 5.4.4–5.8.4)')
+        labels = headings
     def anchor(heading):
         return re.sub(r'\s+', '-', re.sub(r'[^\w\s-]', '', heading.lower()).strip())
     links = '\n'.join(f'- [{label}](#{anchor(heading)})' for label, heading in zip(labels, headings))
-    return (current.split('\n')[0] + '\n\n' + title + '\n\n' + intro + '\n\n' + links +
+    return (current.split('\n')[0] + '\n\n' + title + '\n\n' + links +
             '\n\n' + '\n\n'.join('## ' + heading + '\n\n' + content(document, section)
-                                      for section, (heading, document) in enumerate(zip(headings, (current, current, legacy)))) + '\n')
+                                      for section, (heading, document) in enumerate(zip(headings, (current, current, current, legacy)))) + '\n')
 
 
 
@@ -47,6 +49,8 @@ def run(product, check=False):
         current = module.public_documents(data, language, '0.2.0', supported)
         legacy = module.public_documents(data, language, '0.1.3', supported)
         output = compose(current, legacy, language)
+        for minor, patch in {'5.4': '5.4.4', '5.5': '5.5.4', '5.6': '5.6.1', '5.7': '5.7.4', '5.8': '5.8.4'}.items():
+            output = re.sub(r'(?<![\d.])' + re.escape(minor) + r'(?![\d.])', patch, output)
         path = ROOT / 'docs' / language / 'ue-version-differences.md'
         if check:
             if path.read_text(encoding='utf-8') != output:

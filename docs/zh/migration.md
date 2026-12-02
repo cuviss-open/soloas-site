@@ -14,14 +14,13 @@
 
 ## 4. 启用插件
 
-确认 `Angelscript` 主插件已启用；所需依赖会自动启用。GAS 和 Enhanced Input 按需启用。
+确认 soloAS 核心脚本支持已启用。GAS 和 Enhanced Input 按需启用。
 
 ## 5. 修理编译问题
 
-1. **重新构建项目**：交付构建还要重新生成缓存。
-2. **修编译依赖问题**：如果遇到编译问题，按照提示修理。
-3. **修资产提示警告**：遇到 `Asset has been saved with empty engine version`，使用 [SoloAS 菜单中的 “Resave assets with empty engine version”（重新保存引擎版本为空的资产）](soloas-menu.md)，或点击通知中的 **Fix in one click**。保存受影响资产后再检查加载结果。
+1. **重新构建项目**：查看脚本编译错误。缺少 API 时，先确认对应插件和绑定包已启用，再对照 [API 差异](api-differences.md)调整脚本。准备交付包时，按[项目打包](packaging.md)重新生成缓存。
+2. **修复资产警告**：遇到 `Asset has been saved with empty engine version`，使用 SoloAS → Resave assets with empty engine version。该操作会直接重新保存这些资产，完成后再检查加载结果。
 
 ## 6. 运行项目，真实测试
 
-验证原有 AS 脚本、热重载、按项目需要启用的 GAS 和 Enhanced Input，再用 PIE 运行、打包运行测试，走完整个流程。
+先在 PIE 中检查项目实际用到的蓝图继承、热重载、输入和 GAS，再启动打包后的游戏，验证同样的玩法流程。

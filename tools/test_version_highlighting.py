@@ -16,6 +16,13 @@ class VersionHighlightingTest(unittest.TestCase):
                      'Unreal Engine 5.8.4', 'soloAS 0.3.0', 'v0.3.0', '0.2.x', '0.1.x', '0.3.x'):
             self.assertIn(f'<span class="ver">{text}</span>', result)
 
+    def test_release_and_branch_versions_match_in_lists_and_headings(self):
+        for version in ('0.4.0', '0.3.x', '0.2.x', '0.1.x'):
+            source = f'- [{version}](#release)\n\n## {version}\n\n### Detail ({version})'
+            body, toc = render(source, version_table=True)
+            self.assertEqual(body.count(f'<span class="ver">{version}</span>'), 3)
+            self.assertEqual(toc.count(f'<span class="ver">{version}</span>'), 2)
+
     def test_page_outline_contains_h2_and_h3_only(self):
         _, toc = render('# Title\n\n## Section\n\n### Detail\n\n#### Minor')
         self.assertIn('class="toc-h2" href="#section"', toc)

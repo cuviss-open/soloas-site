@@ -88,6 +88,9 @@ DOC_NAV = [
     ('page', 'packaging', 'Packaging', '项目打包'),
     ('page', 'ai-assisted', 'AI-assisted development', 'AI 辅助开发'),
 ]
+_released_pages = set(json.loads((ROOT / 'tools/data/releases.json').read_text(encoding='utf-8'))['releasedPages'])
+DOC_NAV = [('page' if kind == 'pending' and slug in _released_pages else kind, slug, en, zh)
+           for kind, slug, en, zh in DOC_NAV]
 PENDING_PAGES = {item[1] for item in DOC_NAV if item[0] == 'pending'}
 CATEGORY_ORDER = ('getting-started', 'concepts', 'tips', 'essays', 'practice', 'internals', 'binding')
 CATEGORY_LABELS = {
@@ -123,7 +126,8 @@ SOLOAS_VERSION_RE = re.compile(
     rf"(?<![\w])soloAS\s+v?{VERSION_NUMBER}(?![\w]|\.\d)", re.I
 )
 VERSION_BRANCH_RE = re.compile(r"(?<![\w.])0\.\d+\.x(?![\w.])", re.I)
-VERSION_TAG_RE = re.compile(r"(?<![\w.])v0\.3\.0(?![\w]|\.\d)", re.I)
+VERSION_TAG_RE = re.compile(r"(?<![\w.])v0\.\d+\.\d+(?![\w]|\.\d)", re.I)
+RELEASE_VERSION_RE = re.compile(r"(?<![\w.])0\.\d+\.\d+(?![\w]|\.\d)", re.I)
 CHANGELOG_VERSION_RE = re.compile(
     rf"(?<![\w.]){VERSION_NUMBER}\s+·\s+(?:UE|Unreal Engine)\s+{VERSION_NUMBER}"
     rf"(?:\s*(?:[–—-]|\b(?:to|through|and|or)\b|[,，、])\s*{VERSION_NUMBER})*"
@@ -152,7 +156,7 @@ def slug(text):
     return re.sub(r'\s+', '-', text.strip())
 
 
-def mark_versions(source, version_cell=False):
+def mark_versions(source, version_cell=False, release_version=False):
     """Wrap only known SoloAS/Unreal version forms in visible source text."""
     candidates = []
     for priority, pattern in enumerate((
@@ -163,6 +167,8 @@ def mark_versions(source, version_cell=False):
         CHANGELOG_VERSION_RE,
     )):
         candidates.extend((match.start(), match.end(), priority) for match in pattern.finditer(source))
+    if release_version:
+        candidates.extend((m.start(), m.end(), 5) for m in RELEASE_VERSION_RE.finditer(source))
     if version_cell and VERSION_TABLE_CELL_RE.fullmatch(source):
         candidates.append((0, len(source), 10))
 
@@ -213,7 +219,7 @@ def mark_html_text(source):
     return ''.join(parts)
 
 
-def inline(source, tokens=None, mark_version_text=True, version_cell=False):
+def inline(source, tokens=None, mark_version_text=True, version_cell=False, release_version=False):
     if tokens is None:
         tokens = []
 
@@ -236,14 +242,14 @@ def inline(source, tokens=None, mark_version_text=True, version_cell=False):
         if re.match(r'(?i)(?:javascript|data|vbscript):', url):
             raise ValueError('Unsafe Markdown URL')
         url = re.sub(r'\.md(?=#|$)', '.html', url)
-        return keep(f'<a href="{html.escape(url, quote=True)}">{inline(label, tokens, mark_version_text, version_cell)}</a>')
+        return keep(f'<a href="{html.escape(url, quote=True)}">{inline(label, tokens, mark_version_text, version_cell, release_version)}</a>')
 
     source = re.sub(r'\[([^\]]+)\]\(([^\s)]+)\)', link, source)
     source = RAW_HTML_CODE_RE.sub(lambda m: keep(html.escape(m[0])), source)
     source = RAW_HTML_TAG_RE.sub(lambda m: keep(html.escape(m[0])), source)
     source = URL_RE.sub(lambda m: keep(html.escape(m[0])), source)
     if mark_version_text:
-        source = mark_versions(source, version_cell=version_cell)
+        source = mark_versions(source, version_cell=version_cell, release_version=release_version)
         source = VERSION_SPAN_RE.sub(lambda m: keep(m[0]), source)
     source = html.escape(source)
     source = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', source)
@@ -294,9 +300,9 @@ def render(source, mark_version_text=True, version_table=False):
             anchors[anchor] = count + 1
             if count:
                 anchor += f'-{count}'
-            output.append(f'<h{level} id="{anchor}">{inline(label, mark_version_text=mark_version_text)}<a class="anchor" href="#{anchor}" aria-label="Permalink">#</a></h{level}>')
+            output.append(f'<h{level} id="{anchor}">{inline(label, mark_version_text=mark_version_text, release_version=version_table)}<a class="anchor" href="#{anchor}" aria-label="Permalink">#</a></h{level}>')
             if level in (2, 3):
-                toc.append(f'<a class="toc-h{level}" href="#{anchor}">{inline(label, mark_version_text=mark_version_text)}</a>')
+                toc.append(f'<a class="toc-h{level}" href="#{anchor}">{inline(label, mark_version_text=mark_version_text, release_version=version_table)}</a>')
         elif i + 1 < len(lines) and '|' in line and re.match(r'^\s*\|?\s*:?-{3,}', lines[i + 1]):
             def cells(row):
                 return [inline(c.strip(), mark_version_text=mark_version_text, version_cell=version_table)
@@ -324,7 +330,7 @@ def render(source, mark_version_text=True, version_table=False):
                 while i < len(lines) and lines[i].startswith('  ') and lines[i].strip() and not re.match(r'^\s*(?:[-+*]|\d+\.)\s', lines[i]) and not re.match(r'^ {0,3}```', lines[i]):
                     text.append(lines[i].strip())
                     i += 1
-                output.append('<li>' + inline(' '.join(text), mark_version_text=mark_version_text) + '</li>')
+                output.append('<li>' + inline(' '.join(text), mark_version_text=mark_version_text, release_version=version_table) + '</li>')
             output.append(f'</{tag}>')
             continue
         elif line.startswith('> 注：') or line.startswith('> Note: '):
@@ -668,6 +674,7 @@ def main():
         seq_of = {entry_name: seq for seq in (docs_seq, learn_seq) for entry_name in seq}
         for stale in (ROOT / 'site/docs' / lang).glob('*.html'):
             stale.unlink()
+        published_anchors = json.loads((ROOT / 'tools/data/published-anchors.json').read_text(encoding='utf-8'))
         for name, title, source in entries:
             target = ROOT / 'site/docs' / lang / (name + '.html')
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -676,6 +683,12 @@ def main():
                 mark_version_text=not name.startswith('learn/'),
                 version_table=name in {'requirements', 'ue-version-differences'},
             )
+            # Preserve incoming links to headings published in 0.3.0.
+            for old, current in published_anchors.get(lang, {}).get(name, {}).items():
+                target_heading = re.search(r'<h[1-6] id="' + re.escape(current) + r'">', body)
+                if target_heading is None:
+                    raise ValueError(f'Missing published anchor destination: {lang}/{name}#{current}')
+                body = body[:target_heading.start()] + f'<span id="{old}" aria-hidden="true"></span>' + body[target_heading.start():]
             if name == 'ue-version-differences':
                 body = re.sub(r'(<h2 id="[^"]+">.*?)(?=<h2 id=|$)',
                               r'<section class="version-section">\1</section>', body, flags=re.S)
@@ -683,7 +696,7 @@ def main():
             depth = len(Path(name).parts) - 1
             prefix = '../' * depth
             nav = navigation(lang, name, learning)
-            values = dict(suffix='soloAS docs' if lang == 'en' else 'soloAS 文档', tokens=tokens[1], lang=next(item['tag'] for item in LANGUAGES if item['key'] == lang), title=html.escape(title), nav_desktop=nav, nav_mobile=nav, content=body, toc=toc, navigation='Documentation' if lang == 'en' else '使用文档', menu='Contents' if lang == 'en' else '目录', close='Close' if lang == 'en' else '关闭', page_list='Pages' if lang == 'en' else '页面列表', all_docs='All docs' if lang == 'en' else '全部文档', on_page='On this page' if lang == 'en' else '本页目录', skip='Skip to content' if lang == 'en' else '跳至正文', home=prefix + ('../../index.html' if lang == 'en' else '../../zh/index.html'), favicon=prefix + '../../favicon.svg', favicon_ico=prefix + '../../favicon.ico', apple_touch_icon=prefix + '../../apple-touch-icon.png')
+            values = dict(suffix='soloAS docs' if lang == 'en' else 'soloAS 文档', tokens=tokens[1], lang=next(item['tag'] for item in LANGUAGES if item['key'] == lang), title=html.escape(title), page_marker=' data-page="features"' if name == 'features' else '', nav_desktop=nav, nav_mobile=nav, content=body, toc=toc, navigation='Documentation' if lang == 'en' else '使用文档', menu='Contents' if lang == 'en' else '目录', close='Close' if lang == 'en' else '关闭', page_list='Pages' if lang == 'en' else '页面列表', all_docs='All docs' if lang == 'en' else '全部文档', on_page='On this page' if lang == 'en' else '本页目录', skip='Skip to content' if lang == 'en' else '跳至正文', home=prefix + ('../../index.html' if lang == 'en' else '../../zh/index.html'), favicon=prefix + '../../favicon.svg', favicon_ico=prefix + '../../favicon.ico', apple_touch_icon=prefix + '../../apple-touch-icon.png')
             paths = {item['key']: f'/docs/{item["key"]}/{name}.html' for item in LANGUAGES}
             for item in LANGUAGES:
                 if name.startswith('learn/') and name != 'learn/index' and not (ROOT / 'docs' / item['key'] / (name + '.md')).exists():
@@ -693,6 +706,12 @@ def main():
             if not toc:
                 page = re.sub(r'<nav class="page-toc".*?</nav>', '', page, flags=re.S)
                 page = re.sub(r'<section class="contents-page">.*?</section>', '', page, flags=re.S)
+            # Preserve incoming links to headings published in 0.3.0.
+            for old, current in published_anchors.get(lang, {}).get(name, {}).items():
+                target_heading = re.search(r'<h[1-6] id="' + re.escape(current) + r'">', body)
+                if target_heading is None:
+                    raise ValueError(f'Missing published anchor destination: {lang}/{name}#{current}')
+                body = body[:target_heading.start()] + f'<span id="{old}" aria-hidden="true"></span>' + body[target_heading.start():]
             if name == 'ue-version-differences':
                 page = page.replace('</style>', '.version-section{border-left:4px solid var(--paper-line);background:var(--paper);color:var(--ink);padding:1px 20px 20px;margin:32px 0}.version-section h2{margin-top:20px}</style>', 1)
             if name in PENDING_PAGES:

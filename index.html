@@ -41,16 +41,28 @@ header{border-bottom:1px solid var(--line)}
 h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 h1,h2,h3{font-family:var(--serif);font-weight:400}
 h1 em{font-style:normal;color:var(--gold)}
-.hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center}
 .hero>div{min-width:0}
 .eyebrow{font:var(--fs-1) var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
 .subtitle{color:var(--muted);max-width:520px;line-height:1.8}
 .actions{display:flex;flex-wrap:wrap}
 .button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line)}
 .code-window{margin:0;min-width:0;background:var(--paper);color:var(--ink);border:1px solid #c3aa7b;border-radius:12px;box-shadow:0 18px 70px #0002;overflow:hidden}
-.code-title{font:var(--fs-1) var(--mono);padding:16px 24px;border-bottom:1px solid var(--paper-line);color:var(--paper-muted)}
+.code-panels{display:grid;min-width:0}
+.code-panel{grid-area:1/1;min-width:0}
+.code-panel[hidden]{display:block;visibility:hidden}
+.code-window .code-panel pre{box-sizing:border-box;min-height:calc(17 * 1.35em + 24px);padding:12px;font-size:var(--fs-1);line-height:1.35;overflow-x:auto;white-space:pre}
+.code-tabs{display:flex;gap:6px;padding:0 14px}
+.code-tab{position:relative;flex:1;min-width:0;height:44px;padding:0;border:0;background:transparent;cursor:pointer}
+.code-tab::before,.code-tab::after{content:"";position:absolute;left:0;top:20px;height:3px;border-radius:2px}
+.code-tab::before{width:100%;background:var(--paper-line)}
+.code-tab[aria-selected="true"]::after{width:calc(var(--progress, 0) * 100%);background:var(--gold)}
+.code-tab[aria-selected="true"]::before{background:#b9a47d}
+.code-tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.code-tab[aria-selected="true"]::after{width:100%}}
 pre{margin:0;padding:24px;overflow:auto;font:var(--fs-2)/1.9 var(--mono);max-width:100%}
 .code-type{color:#7d5621}
+.code-keyword{color:#4f3d2a}
 .code-arg{color:#654f79}
 .code-string{color:#537047}
 .code-window pre{font-size:var(--fs-2);line-height:1.35;padding:14px}
@@ -88,9 +100,7 @@ footer{border-top:1px solid var(--line);font-size:var(--fs-1);color:var(--muted)
 h1{font-size:calc(var(--fs-6)*1.4);letter-spacing:-1px}
 .subtitle{font-size:var(--fs-3);margin-top:20px}
 .eyebrow{margin-bottom:18px}
-.code-title{padding:13px 20px}
 pre{padding:20px;font-size:var(--fs-1)}
-.code-window pre{font-size:var(--fs-1)}
 .benefits{grid-template-columns:1fr;gap:14px}
 .benefit{padding:24px}
 .steps{grid-template-columns:1fr;gap:26px}
@@ -140,11 +150,17 @@ h1{font-size:var(--fs-6)}
 {{chrome_css}}
 .code-window{container-type:inline-size}
 @media(max-width:720px){
-.code-window pre{font-size:min(var(--fs-1),3cqi);padding:12px}
+.code-panel pre{font-size:min(var(--fs-1),2.5cqi);padding:12px}
 }
 @media(max-width:720px){
 .hero h1 .wide-only{display:none}
 }
+main.wrap>section:not(.hero){margin:0;padding:24px 0;border-block:0;border-top:1px solid var(--line)}
+main.wrap>.hero+section{border-top:0}
+main.wrap>section>h2,main.wrap>section .section-heading h2{font-size:var(--fs-5);line-height:1.3;margin:0 0 12px}
+main.wrap>section .section-heading{margin-bottom:12px}
+main.wrap>.roadmap .roadmap-note{margin:0 0 16px}
+main.wrap>.origins>p{max-width:900px}
 .roadmap-note{color:var(--muted);margin:0 0 16px}
 .rm-svg{display:block;width:100%;height:auto;font-family:inherit}
 .rm-tall{display:none}
@@ -163,31 +179,113 @@ h1{font-size:var(--fs-6)}
 .rm-wide{display:none}
 .rm-tall{display:block;max-width:380px;margin:0 auto}
 }
-main.wrap>section:not(.hero){margin:0;padding:24px 0;border-block:0;border-top:1px solid var(--line)}
-main.wrap>.hero+section{border-top:0}
-main.wrap>section>h2,main.wrap>section .section-heading h2{font-size:var(--fs-5);line-height:1.3;margin:0 0 12px}
-main.wrap>section .section-heading{margin-bottom:12px}
-main.wrap>.origins>p{max-width:900px}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {{header}}
 <main id="main" class="wrap">
-<section class="hero" aria-labelledby="hero-title"><div><h1 id="hero-title"><em>soloAS</em>,<br>the Unreal scripting system <br class="wide-only">built for design</h1><p class="hero-claim">Writes like C++. Runs like C++. Feels beyond C++.</p><p class="subtitle">All for development speed and user experience. Solo is more.</p><div class="actions"><a class="button primary" href="docs/en/requirements.html">Get started</a><a class="button" href="https://github.com/cuviss-open/soloAS">GitHub</a><a class="button" href="https://discord.gg/D8W94mvMMU" target="_blank" rel="noopener">Discord</a></div></div><figure class="code-window"><div class="code-title">HelloActor.as</div><pre><code><span class="code-type">class</span> AHelloActor : AActor
+<section class="hero" aria-labelledby="hero-title"><div><h1 id="hero-title"><em>soloAS</em>,<br>the Unreal scripting system <br class="wide-only">built for design</h1><p class="hero-claim">Writes like C++. Runs like C++. Feels beyond C++.</p><p class="subtitle">All for development speed and user experience. Solo is more.</p><div class="actions"><a class="button primary" href="docs/en/requirements.html">Get started</a><a class="button" href="https://github.com/cuviss-open/soloAS">GitHub</a><a class="button" href="https://discord.gg/D8W94mvMMU" target="_blank" rel="noopener">Discord</a></div></div><figure class="code-window"><div class="code-panels"><div class="code-panel" id="panel-chest" role="tabpanel" aria-labelledby="tab-chest"><pre><code><span class="code-comment">// Blueprints can implement it too</span>
+<span class="code-keyword">interface</span> <span class="code-type">IInteractable</span>
+{
+    <span class="code-keyword">void</span> Interact(<span class="code-type">AActor</span> User);
+}
+
+<span class="code-keyword">class</span> <span class="code-type">AChest</span> : <span class="code-type">AActor</span>, <span class="code-type">IInteractable</span>
 {
     <span class="code-type">UFUNCTION</span>(<span class="code-arg">BlueprintOverride</span>)
-    void BeginPlay()
+    <span class="code-keyword">void</span> Interact(<span class="code-type">AActor</span> User)
     {
-        Print("Hello from soloAS!");
+        <span class="code-comment">// Prints: BP_Player opened the chest</span>
+        Print(f"<span class="code-string">{User.GetName()} opened the chest</span>");
     }
-}</code></pre></figure></section>
-<section class="section" aria-labelledby="benefits-title"><h2 id="benefits-title">What you can do</h2><div class="benefits"><article class="benefit"><h3>Requirements</h3><p>Use stock Unreal Engine without compiling the engine, with a straightforward environment setup.</p></article><article class="benefit"><h3>Rapid iteration</h3><p>Develop with instant feedback and automatic script reload.</p></article><article class="benefit"><h3>Peak performance</h3><p>Compile supported scripts to native C++ for release, with very little performance loss.</p></article><article class="benefit"><h3>Beyond typical scripting (coming soon)</h3><p>Smart pointers, raw pointers, async and multithreading give AS almost unlimited possibilities.</p></article><article class="benefit"><h3>Feature Mods</h3><p>Use AS scripts to build Feature Mods, combine projects like building blocks and deliver hot updates.</p></article><article class="benefit"><h3>Automatic binding (coming soon)</h3><p>Automatically turn UE C++ module APIs into script APIs with broad coverage, including APIs outside the reflection system.</p></article></div></section>
-<section class="section start" aria-labelledby="start-title"><div class="section-heading"><h2 id="start-title">Start with your own project</h2><a href="/docs/en/overview.html">Documentation ↗</a></div><ol class="steps"><li><h3>Install soloAS</h3><p>Download and extract into your project&#8217;s <code>Plugins/</code>, keeping its folder layout.</p></li><li><h3>Choose your features</h3><p>Enable plugins such as GAS and Enhanced Input as needed.</p></li><li><h3>Write a script</h3><p>Put a <code>.as</code> file in <code>Script/</code>; it reloads on save, so you can test right in the editor.</p></li></ol><p class="start-note">Note: I recommend using the latest supported stock UE version or the final patch of the previous minor version (for example, if the latest UE version is {{latest_ue}}, I recommend {{previous_ue}} or {{latest_ue}}). Although this project supports more older versions, adapting them is costly and I cannot guarantee that all older versions will continue to be supported. I use the latest and previous UE versions myself, so they receive long-term rolling support.</p></section>
-<section class="section roadmap" id="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">Roadmap</h2><p class="roadmap-note">Released items are marked below; the scope, order and release of planned items may change.</p><svg class="rm-svg rm-wide" viewBox="0 0 1100 210" role="img" aria-label="Roadmap: Plugin core (released), Core extensions and developer tools (packaging, AI-assisted development) are released; Feature Mods are released; Manual binding core, Auto binding and Manual binding packs are coming soon."><defs><marker id="rm-h-w" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="rm-head" d="M0 0L8 4L0 8z"/></marker></defs><g><title>Plugin core, GAS, Enhanced Input</title><rect class="rm-node now" x="0" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="80.0" y="35" text-anchor="middle">Plugin core</text><text class="rm-state" x="80.0" y="54" text-anchor="middle">Released</text></g><path class="rm-link" d="M163 38.0H185" marker-end="url(#rm-h-w)"/><g><title>Core extensions: Interfaces shared by scripts and Blueprints, inheriting and calling Blueprints, Blueprint structs, capturing lambdas</title><rect class="rm-node now" x="188" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="268.0" y="35" text-anchor="middle">Core extensions</text><text class="rm-state" x="268.0" y="54" text-anchor="middle">Released</text></g><path class="rm-link" d="M351 38.0H373" marker-end="url(#rm-h-w)"/><g><title>Feature Mods: Mods that load, unload and update independently, with function-body hot patches</title><rect class="rm-node now" x="376" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="456.0" y="35" text-anchor="middle">Feature Mods</text><text class="rm-state" x="456.0" y="54" text-anchor="middle">Released</text></g><path class="rm-link" d="M539 38.0H561" marker-end="url(#rm-h-w)"/><g><title>Manual binding core: Dynamic types, smart pointers, async and multithreading</title><rect class="rm-node" x="564" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="644.0" y="35" text-anchor="middle">Manual binding core</text><text class="rm-state" x="644.0" y="54" text-anchor="middle">Coming soon</text></g><path class="rm-link" d="M727 38.0H749" marker-end="url(#rm-h-w)"/><g><title>Auto binding: Tick plugins in the editor to generate script APIs, including APIs outside reflection</title><rect class="rm-node" x="752" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="832.0" y="35" text-anchor="middle">Auto binding</text><text class="rm-state" x="832.0" y="54" text-anchor="middle">Coming soon</text></g><path class="rm-link" d="M915 38.0H937" marker-end="url(#rm-h-w)"/><g><title>Manual binding packs: Supplementary bindings by engine plugin, such as PCG, Niagara, Game Features and Common UI</title><rect class="rm-node" x="940" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="1020.0" y="35" text-anchor="middle">Manual binding packs</text><text class="rm-state" x="1020.0" y="54" text-anchor="middle">Coming soon</text></g><path class="rm-tie" d="M268.0 66V128"/><path class="rm-tie" d="M456.0 66V128"/><path class="rm-tie" d="M644.0 66V128"/><path class="rm-tie" d="M832.0 66V128"/><path class="rm-tie" d="M1020.0 66V128"/><g><title>Bytecode and semi-AOT packaging from Project Settings and the command line; let AI assist development through MCP</title><rect class="rm-bar now" x="188" y="128" width="912" height="64" rx="10"/><text class="rm-name" x="644.0" y="154" text-anchor="middle">Developer tools (packaging, AI-assisted development)</text><text class="rm-state" x="644.0" y="176" text-anchor="middle">Advances together with each extension · Released</text></g></svg><svg class="rm-svg rm-tall" viewBox="0 0 300 600" role="img" aria-label="Roadmap: Plugin core (released), Core extensions and developer tools (packaging, AI-assisted development) are released; Feature Mods are released; Manual binding core, Auto binding and Manual binding packs are coming soon."><defs><marker id="rm-h-t" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="rm-head" d="M0 0L8 4L0 8z"/></marker></defs><g><title>Plugin core, GAS, Enhanced Input</title><rect class="rm-node now" x="10" y="4" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="27" text-anchor="middle">Plugin core</text><text class="rm-state" x="125" y="46" text-anchor="middle">Released</text></g><path class="rm-link" d="M125 59V79" marker-end="url(#rm-h-t)"/><g><title>Core extensions: Interfaces shared by scripts and Blueprints, inheriting and calling Blueprints, Blueprint structs, capturing lambdas</title><rect class="rm-node now" x="10" y="82" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="105" text-anchor="middle">Core extensions</text><text class="rm-state" x="125" y="124" text-anchor="middle">Released</text></g><path class="rm-link" d="M125 137V157" marker-end="url(#rm-h-t)"/><g><title>Feature Mods: Mods that load, unload and update independently, with function-body hot patches</title><rect class="rm-node now" x="10" y="160" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="183" text-anchor="middle">Feature Mods</text><text class="rm-state" x="125" y="202" text-anchor="middle">Released</text></g><path class="rm-link" d="M125 215V235" marker-end="url(#rm-h-t)"/><g><title>Manual binding core: Dynamic types, smart pointers, async and multithreading</title><rect class="rm-node" x="10" y="238" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="261" text-anchor="middle">Manual binding core</text><text class="rm-state" x="125" y="280" text-anchor="middle">Coming soon</text></g><path class="rm-link" d="M125 293V313" marker-end="url(#rm-h-t)"/><g><title>Auto binding: Tick plugins in the editor to generate script APIs, including APIs outside reflection</title><rect class="rm-node" x="10" y="316" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="339" text-anchor="middle">Auto binding</text><text class="rm-state" x="125" y="358" text-anchor="middle">Coming soon</text></g><path class="rm-link" d="M125 371V391" marker-end="url(#rm-h-t)"/><g><title>Manual binding packs: Supplementary bindings by engine plugin, such as PCG, Niagara, Game Features and Common UI</title><rect class="rm-node" x="10" y="394" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="417" text-anchor="middle">Manual binding packs</text><text class="rm-state" x="125" y="436" text-anchor="middle">Coming soon</text></g><path class="rm-tie" d="M270 108.0V490"/><path class="rm-tie" d="M240 108.0H270"/><path class="rm-tie" d="M240 186.0H270"/><path class="rm-tie" d="M240 264.0H270"/><path class="rm-tie" d="M240 342.0H270"/><path class="rm-tie" d="M240 420.0H270"/><g><title>Bytecode and semi-AOT packaging from Project Settings and the command line; let AI assist development through MCP</title><rect class="rm-bar now" x="10" y="490" width="280" height="84" rx="10"/><text class="rm-name" x="150" y="518" text-anchor="middle" style="font-size:var(--fs-2)">Developer tools</text><text class="rm-state" x="150" y="534" text-anchor="middle">(packaging, AI-assisted development)</text><text class="rm-state" x="150" y="550" text-anchor="middle">Advances together with each extension</text><text class="rm-state" x="150" y="566" text-anchor="middle">Released</text></g></svg><p class="start-note">Note: soloAS is developed by an independent game developer working with a team of AI agents. The key technical problems behind every upcoming feature have already been solved, but limited compute and personal time leave a lot of smaller testing and verification work, so no schedule is guaranteed. Individuals or teams who want to join the development, or to support it with people or resources, are very <a href="#contact">welcome</a> — your support will speed the project up.</p></section>
-<section class="origins" aria-labelledby="origins-title"><h2 id="origins-title">Acknowledgements</h2><p>soloAS builds on the UE-AS fork (<a href="https://angelscript.hazelight.se/">UnrealEngine-Angelscript</a>), maintained by Hazelight. Thank you to Epic Games for its excellent open-source engineering, to Hazelight for sharing this work, and to <a href="https://www.angelcode.com/angelscript/">AngelScript</a> creator Andreas Jönsson. We also thank the contributors to other publicly available third-party scripting projects, and anyone who has contributed to UE Angelscript, directly or indirectly.</p></section>
+}</code></pre></div><div class="code-panel" id="panel-door" role="tabpanel" aria-labelledby="tab-door" hidden><pre><code><span class="code-keyword">class</span> <span class="code-type">ADoor</span> : <span class="code-type">AActor</span>
+{
+    <span class="code-type">UFUNCTION</span>(<span class="code-arg">BlueprintOverride</span>)
+    <span class="code-keyword">void</span> BeginPlay()
+    {
+        <span class="code-keyword">int</span> Seconds = 3;
+        <span class="code-type">FTimerDynamicDelegate</span> Close;
+        Close.BindLambda([<span class="code-keyword">int</span> Seconds]() {
+            <span class="code-comment">// Prints after 3s: Door closed after 3s</span>
+            Print(f"<span class="code-string">Door closed after {Seconds}s</span>");
+        });
+        System::SetTimer(Close, Seconds, <span class="code-keyword">false</span>);
+    }
+}</code></pre></div><div class="code-panel" id="panel-squad" role="tabpanel" aria-labelledby="tab-squad" hidden><pre><code><span class="code-keyword">class</span> <span class="code-type">ASquadMember</span> : <span class="code-type">AActor</span>
+{
+    <span class="code-comment">// Watches the order without owning it</span>
+    <span class="code-type">TWeakPtr</span>&lt;<span class="code-type">FVector</span>&gt; Order;
+
+    <span class="code-keyword">void</span> Follow(<span class="code-type">ALeader</span> Leader)
+    {
+        Order = <span class="code-type">TWeakPtr</span>&lt;<span class="code-type">FVector</span>&gt;(Leader.Command);
+    }
+
+    <span class="code-keyword">void</span> MoveOn()
+    {
+        <span class="code-type">TSharedPtr</span>&lt;<span class="code-type">FVector</span>&gt; Target = Order.Pin();
+        <span class="code-comment">// Prints: Moving to X=100.000 Y=0.000 Z=0.000</span>
+        <span class="code-keyword">if</span> (Target.IsValid()) Print(f"<span class="code-string">Moving to {Target.Get()}</span>");
+    }
+}</code></pre></div></div><div class="code-tabs" role="tablist" aria-label="Script examples"><button class="code-tab" id="tab-chest" type="button" role="tab" aria-label="Example 1" aria-selected="true" aria-controls="panel-chest" tabindex="0"></button><button class="code-tab" id="tab-door" type="button" role="tab" aria-label="Example 2" aria-selected="false" aria-controls="panel-door" tabindex="-1"></button><button class="code-tab" id="tab-squad" type="button" role="tab" aria-label="Example 3" aria-selected="false" aria-controls="panel-squad" tabindex="-1"></button></div></figure></section>
+<section class="section" aria-labelledby="benefits-title"><h2 id="benefits-title">What you can do</h2><div class="benefits"><article class="benefit"><h3>Requirements</h3><p>Use stock Unreal Engine without compiling the engine, with a straightforward environment setup.</p></article><article class="benefit"><h3>Rapid iteration</h3><p>Develop with instant feedback and automatic script reload.</p></article><article class="benefit"><h3>Peak performance</h3><p>Compile supported scripts to native C++ for release, with very little performance loss.</p></article><article class="benefit"><h3>Beyond typical scripting</h3><p>Smart pointers, raw pointers, async, multithreading and lambdas give AS almost unlimited possibilities.</p></article><article class="benefit"><h3>Feature Mods</h3><p>Use AS scripts to build Feature Mods, combine projects like building blocks and deliver hot updates.</p></article><article class="benefit"><h3>Automatic binding</h3><p>Automatically turn UE C++ module APIs into script APIs with broad coverage, including APIs outside the reflection system.</p></article></div></section>
+<section class="section start" aria-labelledby="start-title"><div class="section-heading"><h2 id="start-title">Start with your own project</h2><a href="/docs/en/overview.html">Documentation ↗</a></div><ol class="steps"><li><h3>Install soloAS</h3><p>Download the package for your UE version from <a href="https://github.com/cuviss-open/soloAS/releases/tag/v0.4.0">Releases</a> and extract it to your project&#8217;s <code>Plugins/soloAS/</code>. See the <a href="/docs/en/requirements.html">installation steps</a>.</p></li><li><h3>Choose your features</h3><p>Enable binding packs such as GAS and Enhanced Input as needed; install the toolchain from the editor.</p></li><li><h3>Write a script</h3><p>Put a <code>.as</code> file in <code>Script/</code>; it reloads on save, so you can test right in the editor.</p></li></ol><p class="start-note">Note: I recommend using the latest supported stock UE version or the final patch of the previous minor version (for example, if the latest UE version is {{latest_ue}}, I recommend {{previous_ue}} or {{latest_ue}}). Although this project supports more older versions, adapting them is costly and I cannot guarantee that all older versions will continue to be supported. I use the latest and previous UE versions myself, so they receive long-term rolling support.</p></section>
+<section class="section roadmap" id="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">Roadmap</h2><p class="roadmap-note">Everything on this roadmap has been released.</p><svg class="rm-svg rm-wide" viewBox="0 0 1100 210" role="img" aria-label="Roadmap: Plugin core, Core extensions, Feature Mods, Manual binding core, Auto binding, Manual binding packs and Developer tools are all released."><defs><marker id="rm-h-w" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="rm-head" d="M0 0L8 4L0 8z"/></marker></defs><g><title>Plugin core: scripting support, GAS, Enhanced Input</title><rect class="rm-node now" x="0" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="80.0" y="35" text-anchor="middle">Plugin core</text><text class="rm-state" x="80.0" y="54" text-anchor="middle">Released</text></g><path class="rm-link" d="M163 38.0H185" marker-end="url(#rm-h-w)"/><g><title>Core extensions: Interfaces shared by scripts and Blueprints, inheriting and calling Blueprints, Blueprint structs, capturing lambdas</title><rect class="rm-node now" x="188" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="268.0" y="35" text-anchor="middle">Core extensions</text><text class="rm-state" x="268.0" y="54" text-anchor="middle">Released</text></g><path class="rm-link" d="M351 38.0H373" marker-end="url(#rm-h-w)"/><g><title>Feature Mods: Mods that load, unload and update independently, with function-body hot patches</title><rect class="rm-node now" x="376" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="456.0" y="35" text-anchor="middle">Feature Mods</text><text class="rm-state" x="456.0" y="54" text-anchor="middle">Released</text></g><path class="rm-link" d="M539 38.0H561" marker-end="url(#rm-h-w)"/><g><title>Manual binding core: Dynamic types, smart pointers, async and multithreading</title><rect class="rm-node now" x="564" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="644.0" y="35" text-anchor="middle">Manual binding core</text><text class="rm-state" x="644.0" y="54" text-anchor="middle">Released</text></g><path class="rm-link" d="M727 38.0H749" marker-end="url(#rm-h-w)"/><g><title>Auto binding: Tick plugins in the editor to generate script APIs, including APIs outside reflection</title><rect class="rm-node now" x="752" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="832.0" y="35" text-anchor="middle">Auto binding</text><text class="rm-state" x="832.0" y="54" text-anchor="middle">Released</text></g><path class="rm-link" d="M915 38.0H937" marker-end="url(#rm-h-w)"/><g><title>Manual binding packs: Supplementary bindings by engine plugin, such as PCG, Niagara, Game Features and Common UI</title><rect class="rm-node now" x="940" y="10" width="160" height="56" rx="10"/><text class="rm-name" x="1020.0" y="35" text-anchor="middle">Manual binding packs</text><text class="rm-state" x="1020.0" y="54" text-anchor="middle">Released</text></g><path class="rm-tie" d="M268.0 66V128"/><path class="rm-tie" d="M456.0 66V128"/><path class="rm-tie" d="M644.0 66V128"/><path class="rm-tie" d="M832.0 66V128"/><path class="rm-tie" d="M1020.0 66V128"/><g><title>Configure bytecode and semi-AOT packaging, use the command line, and get AI assistance through MCP</title><rect class="rm-bar now" x="188" y="128" width="912" height="64" rx="10"/><text class="rm-name" x="644.0" y="154" text-anchor="middle">Developer tools (packaging, AI-assisted development)</text><text class="rm-state" x="644.0" y="176" text-anchor="middle">Released</text></g></svg><svg class="rm-svg rm-tall" viewBox="0 0 300 600" role="img" aria-label="Roadmap: Plugin core, Core extensions, Feature Mods, Manual binding core, Auto binding, Manual binding packs and Developer tools are all released."><defs><marker id="rm-h-t" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="rm-head" d="M0 0L8 4L0 8z"/></marker></defs><g><title>Plugin core: scripting support, GAS, Enhanced Input</title><rect class="rm-node now" x="10" y="4" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="27" text-anchor="middle">Plugin core</text><text class="rm-state" x="125" y="46" text-anchor="middle">Released</text></g><path class="rm-link" d="M125 59V79" marker-end="url(#rm-h-t)"/><g><title>Core extensions: Interfaces shared by scripts and Blueprints, inheriting and calling Blueprints, Blueprint structs, capturing lambdas</title><rect class="rm-node now" x="10" y="82" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="105" text-anchor="middle">Core extensions</text><text class="rm-state" x="125" y="124" text-anchor="middle">Released</text></g><path class="rm-link" d="M125 137V157" marker-end="url(#rm-h-t)"/><g><title>Feature Mods: Mods that load, unload and update independently, with function-body hot patches</title><rect class="rm-node now" x="10" y="160" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="183" text-anchor="middle">Feature Mods</text><text class="rm-state" x="125" y="202" text-anchor="middle">Released</text></g><path class="rm-link" d="M125 215V235" marker-end="url(#rm-h-t)"/><g><title>Manual binding core: Dynamic types, smart pointers, async and multithreading</title><rect class="rm-node now" x="10" y="238" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="261" text-anchor="middle">Manual binding core</text><text class="rm-state" x="125" y="280" text-anchor="middle">Released</text></g><path class="rm-link" d="M125 293V313" marker-end="url(#rm-h-t)"/><g><title>Auto binding: Tick plugins in the editor to generate script APIs, including APIs outside reflection</title><rect class="rm-node now" x="10" y="316" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="339" text-anchor="middle">Auto binding</text><text class="rm-state" x="125" y="358" text-anchor="middle">Released</text></g><path class="rm-link" d="M125 371V391" marker-end="url(#rm-h-t)"/><g><title>Manual binding packs: Supplementary bindings by engine plugin, such as PCG, Niagara, Game Features and Common UI</title><rect class="rm-node now" x="10" y="394" width="230" height="52" rx="10"/><text class="rm-name" x="125" y="417" text-anchor="middle">Manual binding packs</text><text class="rm-state" x="125" y="436" text-anchor="middle">Released</text></g><path class="rm-tie" d="M270 108.0V490"/><path class="rm-tie" d="M240 108.0H270"/><path class="rm-tie" d="M240 186.0H270"/><path class="rm-tie" d="M240 264.0H270"/><path class="rm-tie" d="M240 342.0H270"/><path class="rm-tie" d="M240 420.0H270"/><g><title>Configure bytecode and semi-AOT packaging, use the command line, and get AI assistance through MCP</title><rect class="rm-bar now" x="10" y="490" width="280" height="84" rx="10"/><text class="rm-name" x="150" y="518" text-anchor="middle" style="font-size:var(--fs-2)">Developer tools</text><text class="rm-state" x="150" y="534" text-anchor="middle">(packaging, AI-assisted development)</text><text class="rm-state" x="150" y="558" text-anchor="middle">Released</text></g></svg></section><section class="origins" aria-labelledby="origins-title"><h2 id="origins-title">Acknowledgements</h2><p>soloAS builds on the UE-AS fork maintained by Hazelight (<a href="https://angelscript.hazelight.se/">UnrealEngine-Angelscript</a>). Thank you to Epic Games for its excellent open-source engineering, to Hazelight for sharing this work, and to <a href="https://www.angelcode.com/angelscript/">AngelScript</a> creator Andreas Jönsson. We also thank the contributors to other publicly available third-party scripting projects, and anyone who has contributed to UE Angelscript, directly or indirectly.</p></section>
 <section class="conventions" aria-labelledby="conventions-title"><h2 id="conventions-title">Contributing and giving back</h2><p>soloAS is open source. To help the project get something back, we make an attribution request and invite you to share your project; neither is mandatory. You are welcome to report problems and open issues in the <a href="https://github.com/cuviss-open/soloAS">repository</a>, and more contributors are welcome.</p><div class="conventions-grid"><article><h3>Attribution request</h3><p>If your project uses soloAS, we would appreciate a note saying "Uses soloAS" in your credits, store page, README or website, with a link to the <a href="https://soloas.cuviss.com">soloAS website</a> or <a href="https://github.com/cuviss-open/soloAS">repository</a>. This is not a license requirement; we simply value the gesture.</p></article><article><h3>Showcase</h3><p>If a public project states that it uses soloAS, we may list it as a showcase, showing only its name, a short description and public screenshots or links, never in a misleading way. Owners can ask for changes or removal at any time. You are also welcome to let us know that your project can be showcased.</p></article></div></section>
 </main>
 {{footer}}
+<script>
+(() => {
+  const codeWindow = document.querySelector('.code-window');
+  if (!codeWindow) return;
+  const codePanels = codeWindow.querySelector('.code-panels');
+  const tabs = Array.from(codeWindow.querySelectorAll('[role="tab"]'));
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let selected = 0;
+  let elapsed = 0;
+  let lastTime = null;
+  let paused = false;
+  function select(index) {
+    selected = (index + tabs.length) % tabs.length;
+    elapsed = 0;
+    lastTime = null;
+    tabs.forEach((tab, i) => {
+      const active = i === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.style.setProperty('--progress', '0');
+      panels[i].hidden = !active;
+    });
+  }
+  function tick(time) {
+    if (!paused) {
+      if (lastTime !== null) elapsed += time - lastTime;
+      if (elapsed >= 6000) select(selected + 1);
+      if (!reducedMotion.matches) tabs[selected].style.setProperty('--progress', Math.min(elapsed / 6000, 1));
+      lastTime = time;
+    }
+    requestAnimationFrame(tick);
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(index));
+    tab.addEventListener('keydown', event => {
+      let next = selected;
+      if (event.key === 'ArrowRight') next++;
+      else if (event.key === 'ArrowLeft') next--;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      select(next);
+      tabs[selected].focus();
+    });
+  });
+  codePanels.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { paused = true; lastTime = null; } });
+  codePanels.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') { paused = false; lastTime = null; } });
+  requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>

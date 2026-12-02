@@ -25,6 +25,9 @@ summary:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offs
 
 .site-footer nav{align-items:center;gap:10px}
 .site-dialog-root{position:relative;z-index:1000}
+body[data-page="features"] .document table tbody{counter-reset:feature-row}
+body[data-page="features"] .document table tbody tr{counter-increment:feature-row}
+body[data-page="features"] .document table tbody td:first-child::before{content:counter(feature-row) ".";display:inline-block;min-width:2.5ch;margin-right:.5em;color:var(--paper-muted);font-size:var(--fs-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 dialog.site-dialog{position:fixed;inset:0;z-index:1000;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;background:rgba(15,12,9,.72);color:var(--cream);display:none;place-items:center;overflow:auto;overscroll-behavior:contain}
 dialog.site-dialog[open]:target,dialog.site-dialog[open].is-modal{display:grid}
 dialog.site-dialog::backdrop{background:rgba(15,12,9,.72)}

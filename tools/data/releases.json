@@ -313,6 +313,76 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.4.0",
+      "engineVersion": "5.7.4, 5.8.4",
+      "tag": "v0.4.0",
+      "status": "planned",
+      "assets": [
+        {
+          "name": "soloAS-0.4.0-source.zip",
+          "bytes": 5397913,
+          "sha256": "bb891d73446714ce1617895f75a65bdee1bbcd1f61cb90d3e97729dd27fb2322",
+          "ueVersions": [
+            "5.7.4",
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.0-ue5.7.4-win64-symbols.7z",
+          "bytes": 807050007,
+          "sha256": "8aaf3555f6a81822c5a5a7000c0f9ee968d8d3d6e5cb8960b228eb6326e4b074",
+          "ueVersions": [
+            "5.7.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.0-ue5.7.4-win64.7z",
+          "bytes": 429186228,
+          "sha256": "8947f8470b59c658bc39271d73d251d207eb5b11f89f519987348db2a992e576",
+          "ueVersions": [
+            "5.7.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.0-ue5.8.4-win64-symbols.7z",
+          "bytes": 872619494,
+          "sha256": "aa2205cc28b2a01b166e08cfb65c539decbd94c925ad880312d317d70c4d38b0",
+          "ueVersions": [
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.0-ue5.8.4-win64.7z",
+          "bytes": 439155980,
+          "sha256": "4b06f52058934d943378026a9f947c216457848c23693958e12d3543579fc39f",
+          "ueVersions": [
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        }
+      ],
+      "checksumAsset": "SHA256SUMS"
     }
+  ],
+  "documentationRelease": "0.4.0",
+  "releasedPages": [
+    "core-manual-bindings",
+    "auto-binding"
   ]
 }
