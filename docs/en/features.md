@@ -86,6 +86,7 @@
 | --- | --- |
 | [Choose what to bind](auto-binding.md#choose-what-to-bind) | Check the engine modules and plugins to generate interfaces for. |
 | [Generate and compile bindings](auto-binding.md#generate-and-compile-bindings) | Call the new interfaces from script after compiling. |
+| [Override C++ virtual functions in script](auto-binding.md#override-c-virtual-functions-in-script) | Register C++ virtual functions, then override them in script classes so engine calls run your script. |
 | [When an interface is missing in script](auto-binding.md#when-an-interface-is-missing-in-script) | Check why a script cannot find an interface. |
 
 ## Manual binding packs
