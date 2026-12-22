@@ -27,7 +27,7 @@ def sync_product(product_root):
     if profile is None:
         raise ValueError('No Unreal Engine support policy found in product lock')
     commit = subprocess.check_output(['git', '-C', str(product_root), 'rev-parse', 'HEAD'], text=True).strip()
-    snapshot = {'source': {'repository': str(product_root), 'commit': commit,
+    snapshot = {'source': {'repository': 'soloAS product checkout', 'commit': commit,
                            'lockPath': 'Upstream.lock.json', 'lockSha256': sha256(lock_path),
                            'coveragePath': 'project/config/engine-version-test-coverage.json',
                            'coverageSha256': sha256(coverage_path)},

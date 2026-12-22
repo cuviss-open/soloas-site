@@ -5,7 +5,7 @@
 ### 引擎版本
 
 <!-- generated-engine-support:start -->
-soloAS 0.4.0 的所有插件支持原版 UE 5.7.4、5.8.4。
+soloAS 0.4.1 的所有插件支持原版 UE 5.7.4、5.8.4。
 <!-- generated-engine-support:end -->
 
 仍在使用 UE 5.4–5.6 的用户请使用 [0.1.x](changelog.md)。
@@ -37,7 +37,7 @@ C++ 工程和 Windows 源码包需要 C++ 工具链。推荐按 UE 官方文档[
 ## 快速上手
 
 1. **新建项目**：用原版 UE 新建一个项目。
-2. **复制插件**：从 [Releases](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.0) 下载适用于当前 UE 版本的最新包。预编译包和源码包都解压到项目的 `Plugins/` 下，得到 `Plugins/soloAS/`。调试符号包仅在调试或查看崩溃堆栈时需要，解压到同一位置覆盖文件。Win11 可以直接解压，Win10 需要先安装 7-Zip。使用发布页的 `SHA256SUMS` 校验下载文件。
+2. **复制插件**：从 [Releases](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.1) 下载适用于当前 UE 版本的最新包。预编译包和源码包都解压到项目的 `Plugins/` 下，得到 `Plugins/soloAS/`。调试符号包仅在调试或查看崩溃堆栈时需要，解压到同一位置覆盖文件。Win11 可以直接解压，Win10 需要先安装 7-Zip。使用发布页的 `SHA256SUMS` 校验下载文件。
 3. **生成并构建**（Windows 使用源码包时）：关闭编辑器，在 `.uproject` 上右键选择 **Generate Visual Studio project files**，打开 `.sln`，构建 `<项目名>Editor`、Win64、Development，再打开 `.uproject`。
 4. **启用插件**：在编辑器的插件窗口勾选除手工绑定包外的全部 soloAS 插件，并按提示重启编辑器。手工绑定包按需启用，且需同时启用对应的原生插件，详见[绑定包](manual-binding-packs.md)。如果不需要编辑器内的工具链管理、soloAS 项目打包、AI 辅助开发工具和 VS Code 多根工作区，可关闭 SoloAS Developer Tools。
 5. **写代码**：之后就可以在 `<Project>/Script/` 里写 AngelScript（`.as`）代码；`<Project>` 表示你的项目目录，例如 `MyProject/Script/`。修改脚本不需要重启编辑器。第一个脚本见下。
@@ -71,7 +71,7 @@ Windows 的正式预编译包和源码包支持菜单更新，安装目录需完
 **方式二：整体替换（适用于所有版本）**
 
 1. 关闭编辑器，并查看[更新日志](changelog.md)以及[不同 UE 版本的适配差异](ue-version-differences.md)中与你使用的 UE 版本对应的内容。
-2. 确认插件实际安装根是项目的 `Plugins/soloAS/` 或目标引擎的 `<UE>/Engine/Plugins/soloAS/`，并备份该目录中自行修改或新增的文件。替换同一个安装位置：删除原有的整个 `soloAS/` 目录，再从 [Releases](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.0) 下载新包并解压到相同的 `Plugins/` 目录；不要直接覆盖旧文件，以免新版已删除的文件残留。如果各插件直接放在 `Plugins/` 文件夹下，请先移除旧版 soloAS 插件目录，再解压新包。根据新版本默认值合并备份中的自定义配置。若编辑器日志提示重复安装，请按下方“插件目录与依赖”中的说明移除多余副本。
+2. 确认插件实际安装根是项目的 `Plugins/soloAS/` 或目标引擎的 `<UE>/Engine/Plugins/soloAS/`，并备份该目录中自行修改或新增的文件。替换同一个安装位置：删除原有的整个 `soloAS/` 目录，再从 [Releases](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.1) 下载新包并解压到相同的 `Plugins/` 目录；不要直接覆盖旧文件，以免新版已删除的文件残留。如果各插件直接放在 `Plugins/` 文件夹下，请先移除旧版 soloAS 插件目录，再解压新包。根据新版本默认值合并备份中的自定义配置。若编辑器日志提示重复安装，请按下方“插件目录与依赖”中的说明移除多余副本。
 3. 使用源码包时，重新编译 C++ 工程。
 4. 打开编辑器，等待脚本自动重新编译，并查看输出日志。
 

@@ -2,12 +2,12 @@
 
 # Adaptation Differences Across UE Versions
 
-- [0.4.0 (current version · supports UE 5.7.4, 5.8.4)](#040-current-version-supports-ue-574-584)
+- [0.4.1 (current version · supports UE 5.7.4, 5.8.4)](#041-current-version-supports-ue-574-584)
 - [0.3.x (historical version · supports UE 5.7.4, 5.8.4)](#03x-historical-version-supports-ue-574-584)
 - [0.2.x (historical version · supports UE 5.7.4, 5.8.4)](#02x-historical-version-supports-ue-574-584)
 - [0.1.x (supports UE 5.4.4–5.8.4)](#01x-supports-ue-544584)
 
-## 0.4.0 (current version · supports UE 5.7.4, 5.8.4)
+## 0.4.1 (current version · supports UE 5.7.4, 5.8.4)
 
 ### Core plugins
 

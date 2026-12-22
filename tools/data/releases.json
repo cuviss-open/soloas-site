@@ -315,6 +315,80 @@
       ]
     },
     {
+      "version": "0.4.1",
+      "engineVersion": "5.7.4, 5.8.4",
+      "tag": "v0.4.1",
+      "status": "planned",
+      "assets": [
+        {
+          "name": "soloAS-0.4.1-source.zip",
+          "bytes": 5448249,
+          "sha256": "117ed2b6798dcdc8f4a28772c78cf97983820f4ad8b0217c3672c77e39cc39ae",
+          "ueVersions": [
+            "5.7.4",
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.1-ue5.7.4-win64-symbols.7z",
+          "bytes": 807650843,
+          "sha256": "612ef3bbf54d21d664680538c11d3bf570800c1822c46d79fd9c86fd525fdacb",
+          "ueVersions": [
+            "5.7.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.1-ue5.7.4-win64.7z",
+          "bytes": 430243581,
+          "sha256": "31e013ec73f58b5dde37a029d564b5b24c9d917733bedc3cd13e4b387063caab",
+          "ueVersions": [
+            "5.7.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.1-ue5.8.4-win64-symbols.7z",
+          "bytes": 873598688,
+          "sha256": "305450a0f4df4e8ef3d83989eb971f34f3c6b085d42bc1bdde285a4fd590b061",
+          "ueVersions": [
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.1-ue5.8.4-win64.7z",
+          "bytes": 440009479,
+          "sha256": "1ba77b454585163a68d5a1121811d79976df475cd562c293b82541c2892678ad",
+          "ueVersions": [
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        }
+      ],
+      "summary": {
+        "zh": [
+          "AutoBind 现在可以为更多使用引用或指针参数，或返回引用、指针和智能指针的原生函数生成绑定，包括返回 UObject 指针的函数。",
+          "对同一工程再次刷新绑定时，会复用上一次的结果，用时更短。"
+        ],
+        "en": [
+          "AutoBind now generates bindings for more native functions with reference or pointer parameters, and reference, pointer, or smart-pointer returns, including UObject pointer returns.",
+          "Refreshing bindings again for the same project reuses the previous results, so it takes less time."
+        ]
+      }
+    },
+    {
       "version": "0.4.0",
       "engineVersion": "5.7.4, 5.8.4",
       "tag": "v0.4.0",
@@ -380,7 +454,7 @@
       "checksumAsset": "SHA256SUMS"
     }
   ],
-  "documentationRelease": "0.4.0",
+  "documentationRelease": "0.4.1",
   "releasedPages": [
     "core-manual-bindings",
     "auto-binding"
