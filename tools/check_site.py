@@ -82,8 +82,12 @@ errors.extend(check_release_notes.check(root.parent, cache, json.loads(check_rel
 # The release gate checks the exact committed candidate and its registered release points.
 def check_release_guard(repository, allowlist, report):
  import hashlib
+ import os
+ import shutil
  import subprocess
- guard = Path('release-guard')
+ guard = os.environ.get('SOLOAS_RELEASE_GUARD') or shutil.which('release-guard')
+ if not guard:
+  return ['release guard failed: release-guard not found (set SOLOAS_RELEASE_GUARD or add it to PATH)']
  try:
   allowlist = allowlist.resolve()
   data = allowlist.read_bytes()
@@ -95,7 +99,7 @@ def check_release_guard(repository, allowlist, report):
   if dirty.returncode not in (0, 1):
    return ['release guard failed: cannot inspect tracked working tree']
   worktree_errors = ['release guard failed: tracked working tree differs from checked HEAD'] if dirty.returncode else []
-  result = subprocess.run([str(guard), 'release', '--repo', 'website', '--repo-path', str(repository),
+  result = subprocess.run([guard, 'release', '--repo', 'website', '--repo-path', str(repository),
                            '--candidate', candidate, '--allowlist', str(allowlist), '--json'], capture_output=True, text=True)
   if result.returncode:
    try:

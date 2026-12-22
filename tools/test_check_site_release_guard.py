@@ -26,13 +26,14 @@ class ReleaseGuardIntegrationTests(unittest.TestCase):
         self.digest = hashlib.sha256(self.allowlist.read_bytes()).hexdigest()
         self.report = {}
 
-    def run_guard(self, code, receipt, dirty=False):
+    def run_guard(self, code, receipt, dirty=False, guard_path='/release-guard'):
         candidate = 'a' * 40
         head = subprocess.CompletedProcess([], 0, candidate + '\n', '')
         result = subprocess.CompletedProcess([], code, json.dumps(receipt), '')
         status = subprocess.CompletedProcess([], int(dirty), b'', b'')
-        with patch('subprocess.run', side_effect=[head, status, result]) as run:
+        with patch('shutil.which', return_value=guard_path), patch('subprocess.run', side_effect=[head, status, result]) as run:
             errors = check(Path('/website'), self.allowlist, self.report)
+        self.assertEqual(run.call_args.args[0][:2], [guard_path, 'release'])
         self.assertEqual(run.call_args.args[0][2:], ['--repo', 'website', '--repo-path', '/website',
                                                     '--candidate', candidate, '--allowlist', str(self.allowlist.resolve()), '--json'])
         return errors
@@ -52,8 +53,16 @@ class ReleaseGuardIntegrationTests(unittest.TestCase):
         self.assertTrue(self.run_guard(0, receipt))
 
     def test_missing_guard_fails(self):
-        with patch('subprocess.run', side_effect=FileNotFoundError('release-guard missing')):
-            self.assertIn('release-guard missing', check(Path('/website'), self.allowlist, self.report)[0])
+        with patch('shutil.which', return_value=None), patch.dict('os.environ', {'SOLOAS_RELEASE_GUARD': ''}), patch('subprocess.run') as run:
+            self.assertIn('release-guard not found', check(Path('/website'), self.allowlist, self.report)[0])
+        run.assert_not_called()
+
+    def test_environment_guard_path_is_used(self):
+        with patch.dict('os.environ', {'SOLOAS_RELEASE_GUARD': '/custom/release-guard'}), patch('shutil.which') as which:
+            receipt = {'ok': True, 'checks': [{'name': 'website', 'candidate': 'a' * 40}],
+                       'allowlist_sha256': self.digest}
+            self.run_guard(0, receipt, guard_path='/custom/release-guard')
+        which.assert_not_called()
 
     def test_missing_selection_has_no_default(self):
         result = subprocess.run([sys.executable, '-B', str(Path(__file__).with_name('check_site.py'))],
@@ -63,7 +72,7 @@ class ReleaseGuardIntegrationTests(unittest.TestCase):
 
     def test_wrong_repository_is_refused_before_guard(self):
         self.allowlist.write_text(json.dumps({'schema': 1, 'repository': 'soloAS', 'approvals': []}))
-        with patch('subprocess.run') as run:
+        with patch('shutil.which', return_value='/release-guard'), patch('subprocess.run') as run:
             self.assertIn('not for website', check(Path('/website'), self.allowlist, self.report)[0])
         run.assert_not_called()
         self.assertNotIn('allowlist_sha256', self.report)

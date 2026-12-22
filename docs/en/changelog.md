@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.4.1 · UE 5.7.4–5.8.4
+
+### Version support
+
+- This release supports UE 5.7.4 and 5.8.4.
+- Earlier UE versions are supported by 0.1.x (UE 5.4.4–5.8.4); this release does not include fixes for it.
+- For more about soloAS, visit: [soloAS home](https://soloas.cuviss.com/), [Docs](https://soloas.cuviss.com/docs/en/overview.html).
+
+### New features
+
+- Scripts can override C++ virtual functions configured in AutoBind.
+- To disable the debug server, clear **Start AngelScript Debug Server** in Project Settings and restart the editor.
+
+### Fixes
+
+- Fixed a crash when reloading nested widgets after changing a BindWidget type or enum documentation.
+- Fixed missing Blueprint subclasses in VS Code.
+- Blueprint subclasses of script classes now retain template values passed to `NewObject` or `SpawnActor`.
+- Fixed a crash when removing script classes after garbage collection.
+- Corrected the MCP engine path and prevented background throttling from interrupting authenticated MCP connections.
+
+### Changes
+
+- AutoBind addresses two known issues in 0.4.0. It supports more functions with reference or pointer parameters and reference, pointer or smart pointer returns. Refreshing bindings in the same project reuses results to save time.
+
+### Other notes
+
+- AutoBind and the binding packs are for stock Unreal Engine + soloAS, not the UE-AS fork.
+- We force-pushed a history cleanup to remove unintended credit lines. Some commit IDs and tag targets changed. The code is unchanged.
+
 ## 0.4.0 · UE 5.7.4–5.8.4
 
 ### Version support

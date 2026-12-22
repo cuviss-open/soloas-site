@@ -5,7 +5,7 @@
 ### Engine version
 
 <!-- generated-engine-support:start -->
-All soloAS 0.4.0 plugins support stock Unreal Engine 5.7.4 and 5.8.4.
+All soloAS 0.4.1 plugins support stock Unreal Engine 5.7.4 and 5.8.4.
 <!-- generated-engine-support:end -->
 
 If you use UE 5.4–5.6, please use [0.1.x](changelog.md).
@@ -37,7 +37,7 @@ If you cannot install Visual Studio for now, the managed Windows toolchain avail
 ## Quick start
 
 1. **Create a project**: create a project with stock Unreal Engine.
-2. **Copy the plugins**: download the latest package for your UE version from [Releases](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.0). Extract either the prebuilt package or the source package under the project's `Plugins/`; each produces `Plugins/soloAS/`. The debug symbols package is only needed to debug or read a crash stack; extract it to the same location, replacing files. Windows 11 can extract packages directly; Windows 10 needs 7-Zip installed first. Verify the downloaded package using `SHA256SUMS` on the release page.
+2. **Copy the plugins**: download the latest package for your UE version from [Releases](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.1). Extract either the prebuilt package or the source package under the project's `Plugins/`; each produces `Plugins/soloAS/`. The debug symbols package is only needed to debug or read a crash stack; extract it to the same location, replacing files. Windows 11 can extract packages directly; Windows 10 needs 7-Zip installed first. Verify the downloaded package using `SHA256SUMS` on the release page.
 3. **Generate and build** (when using the source package on Windows): close the editor, right-click the `.uproject` and choose **Generate Visual Studio project files**, open the `.sln`, build `<ProjectName>Editor` for Win64 Development, then open the `.uproject`.
 4. **Enable the plugins**: in the editor's Plugins window, enable all soloAS plugins except the manual binding packs. Restart the editor when prompted. Enable manual binding packs as needed, and enable their corresponding native plugins too; see [Binding Packs](manual-binding-packs.md). You can disable SoloAS Developer Tools if you do not need its in-editor toolchain management, soloAS packaging, AI-assisted development tools, or VS Code multi-root workspace.
 5. **Write code**: you can then write AngelScript (`.as`) code under `<Project>/Script/`; `<Project>` stands for your project folder, such as `MyProject/Script/`. Changing a script does not need an editor restart. Your first script follows.
@@ -71,7 +71,7 @@ Use Method 2 for repository checkouts, incomplete installations or installations
 **Method 2: Replace the installation (for all versions)**
 
 1. Close the editor. Read the [changelog](changelog.md) and the entry for your UE version in [Adaptation Differences Across Unreal Engine Versions](ue-version-differences.md).
-2. Confirm whether the actual installation root is the project's `Plugins/soloAS/` or the target engine's `<UE>/Engine/Plugins/soloAS/`, and back up custom or added files in that directory. Replace the installation in the same location: remove the existing `soloAS/` directory, then download the new package from [Releases](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.0) and extract it under the same `Plugins/` directory. Do not overwrite old files, so files removed in the new version are not left behind. If the plugins sit directly under `Plugins/`, remove the old soloAS plugin folders before extracting the new package. Merge backed-up custom configuration with the new defaults. If the editor log reports duplicate installations, remove the extra copy as described under “Plugin folders and dependencies” below.
+2. Confirm whether the actual installation root is the project's `Plugins/soloAS/` or the target engine's `<UE>/Engine/Plugins/soloAS/`, and back up custom or added files in that directory. Replace the installation in the same location: remove the existing `soloAS/` directory, then download the new package from [Releases](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.1) and extract it under the same `Plugins/` directory. Do not overwrite old files, so files removed in the new version are not left behind. If the plugins sit directly under `Plugins/`, remove the old soloAS plugin folders before extracting the new package. Merge backed-up custom configuration with the new defaults. If the editor log reports duplicate installations, remove the extra copy as described under “Plugin folders and dependencies” below.
 3. If you use the source package, rebuild your C++ project.
 4. Open the editor, let scripts recompile automatically, and check the output log.
 
