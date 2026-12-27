@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.2 · UE 5.7.4–5.8.4
+
+### Version support
+
+- This release supports UE 5.7.4 and 5.8.4.
+- Earlier UE versions are supported by 0.1.x (UE 5.4.4–5.8.4); this release does not include fixes for it.
+- For more about soloAS, visit: [soloAS home](https://soloas.cuviss.com/), [Docs](https://soloas.cuviss.com/docs/en/overview.html).
+
+### Fixes
+
+- Skipped full UObject garbage collection scans when no lambda slots are active.
+- Fixed dynamic delegate binding when a callback takes a `const` reference parameter such as `const TArray&`.
+- Allowed passing the same read-only reference variable to multiple `const` reference parameters of a native function call (for example, `const FGameplayTagRequirements&`).
+- Editing comments or tooltips on a script enum now soft-reloads and updates `UEnum` tooltips in place instead of triggering a full reload.
+- Fixed duplicate signature compile errors when AutoBind encounters a `const` object handle already bound manually by a project.
+- Fixed in-editor updater handling when a release does not provide a prebuilt binary for the current engine version.
+
+### Changes
+
+- The in-editor updater now supports switching between prebuilt Win64 packages and source packages in both directions.
+- AutoBind expands binding coverage to read-only value-type references on plain C++ methods, `const TWeakObjectPtr<T>&` and `const TSubclassOf<T>&` parameters, scalar typedef aliases, and registered scoped enums, and reuses dependency checks during generation to reduce refresh time.
+- Core extensions now report clearer per-item reasons and reload summaries in editor diagnostics when a Blueprint reload is rejected.
+
+### Other notes
+
+- AutoBind and the binding packs are for stock Unreal Engine + soloAS, not the UE-AS fork.
+
 ## 0.4.1 · UE 5.7.4–5.8.4
 
 ### Version support

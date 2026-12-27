@@ -2,6 +2,80 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.4.2",
+      "engineVersion": "5.7.4, 5.8.4",
+      "tag": "v0.4.2",
+      "status": "planned",
+      "assets": [
+        {
+          "name": "soloAS-0.4.2-source.zip",
+          "bytes": 5457752,
+          "sha256": "000f9b45e0b8d9cf2057a5f72b1c278a456e74249ee51c8e196277fe5efbc861",
+          "ueVersions": [
+            "5.7.4",
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.2-ue5.7.4-win64-symbols.7z",
+          "bytes": 807231819,
+          "sha256": "1c8fba12a67e5cfbd9764503f7eafae70fae7a86b5bebe12c22f0a54c38abd34",
+          "ueVersions": [
+            "5.7.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.2-ue5.7.4-win64.7z",
+          "bytes": 430221711,
+          "sha256": "0655dc1122c487a7ef1886dbd2a587445beba0c99415e543212ce555e95050f0",
+          "ueVersions": [
+            "5.7.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.2-ue5.8.4-win64-symbols.7z",
+          "bytes": 872303087,
+          "sha256": "2fe55fedb801d5ffcf48f65b3708e397a122d4368be76ea68d0bdf37dfa38626",
+          "ueVersions": [
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.4.2-ue5.8.4-win64.7z",
+          "bytes": 440147337,
+          "sha256": "bf73bd8586904619b1f577c0f438a89ea402da8e7d199cfca7fafd7ea1e7e53f",
+          "ueVersions": [
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        }
+      ],
+      "summary": {
+        "en": [
+          "Fixes lambda GC scanning, dynamic delegate const-ref binding, read-only reference aliasing, enum comment soft reload, and updater edge cases.",
+          "Expands AutoBind C++ coverage, speeds up binding generation, and adds bidirectional Win64/source updater switching."
+        ],
+        "zh": [
+          "修复 lambda 垃圾回收扫描、动态委托 const 引用绑定、只读引用别名传递、枚举注释软重载与更新器边界问题。",
+          "扩展 AutoBind 的 C++ 绑定覆盖范围、加快绑定生成，并支持 Win64 预编译包与源码包双向切换。"
+        ]
+      }
+    },
+    {
       "version": "0.1.3",
       "engineVersion": "5.4.4, 5.5.4, 5.6.1, 5.7.4, 5.8.4",
       "tag": "v0.1.3",
@@ -454,7 +528,7 @@
       "checksumAsset": "SHA256SUMS"
     }
   ],
-  "documentationRelease": "0.4.1",
+  "documentationRelease": "0.4.2",
   "releasedPages": [
     "core-manual-bindings",
     "auto-binding"
