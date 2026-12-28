@@ -2,12 +2,27 @@
 
 # Adaptation Differences Across UE Versions
 
-- [0.4.2 (current version · supports UE 5.7.4, 5.8.4)](#042-current-version-supports-ue-574-584)
+- [0.5.0 (current version · supports UE 5.8.4, 5.9.0 Beta)](#050-current-version-supports-ue-584-590-beta)
+- [0.4.x (historical version · supports UE 5.7.4, 5.8.4)](#04x-historical-version-supports-ue-574-584)
 - [0.3.x (historical version · supports UE 5.7.4, 5.8.4)](#03x-historical-version-supports-ue-574-584)
 - [0.2.x (historical version · supports UE 5.7.4, 5.8.4)](#02x-historical-version-supports-ue-574-584)
 - [0.1.x (supports UE 5.4.4–5.8.4)](#01x-supports-ue-544584)
 
-## 0.4.2 (current version · supports UE 5.7.4, 5.8.4)
+## 0.5.0 (current version · supports UE 5.8.4, 5.9.0 Beta)
+
+### Core plugins
+
+Behavior is consistent across UE 5.8.4 and UE 5.9.0 (Beta support); no known differences at this time. The four core plugins (`AngelscriptRuntime`, `SoloASBridge`, `AngelscriptGAS`, `AngelscriptEnhancedInput`) also remain compatible with UE 5.4–5.9.
+
+### GAS
+
+Behavior is consistent across supported versions; no known differences at this time.
+
+### Enhanced Input
+
+Behavior is consistent across supported versions; no known differences at this time.
+
+## 0.4.x (historical version · supports UE 5.7.4, 5.8.4)
 
 ### Core plugins
 

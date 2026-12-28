@@ -1,5 +1,30 @@
 # 更新日志
 
+## 0.5.0 · UE 5.8.4–5.9.0
+
+### 版本支持
+
+- 全部插件支持原版 UE 5.8.4 与 UE 5.9.0（Beta 支持），并提供两个版本的 Win64 预编译包与调试符号包。
+- 核心四插件（`AngelscriptRuntime`、`SoloASBridge`、`AngelscriptGAS`、`AngelscriptEnhancedInput`）覆盖 UE 5.4–5.9。如需在旧版 UE 上使用完整插件包，请参考 0.4.x（UE 5.7.4–5.8.4）或 0.1.x（UE 5.4.4–5.8.4）。
+- 更多 soloAS 信息请访问：[soloAS 首页](https://soloas.cuviss.com/zh/)、[使用文档](https://soloas.cuviss.com/docs/zh/overview.html)。
+
+### 新增功能
+
+- 新增对原版 Unreal Engine 5.9.0 的全插件 Beta 支持，涵盖编辑器工作流、打包游戏、AutoBind 与功能模组。
+- 新增 `UFUNCTION` 绑定的 `TOptional` 参数支持。
+- 新增 `FFloatInterval`、`FInt32Interval` 与 `GetAttachParentActorOfClass` 脚本绑定。
+- 新增编辑器菜单共享 section 支持，以及用于校验预编译脚本数据的 `-as-verify-precompilation` 命令行选项。
+
+### 变化
+
+- 同步上游 Unreal Engine AngelScript 改进：优化预编译反射数据的内存占用，并在 Shipping 构建中剔除 `FScopeCycleCounter` 以降低开销。
+- 弃用 `FName` 与 `FString` 之间的直接比较，并收紧 RPC 签名与 `DefaultComponent` 声明的编译期校验。
+- VS Code 扩展 **soloAS** 0.5.0 同步发布，支持在 `access` 说明符中使用带点号的模块路径与命名空间标识符，并修复构造函数文档注释与签名提示定位。
+
+### 其他说明
+
+- AutoBind 和绑定包用于原版 Unreal Engine + soloAS，不用于 UE-AS fork。
+
 ## 0.4.2 · UE 5.7.4–5.8.4
 
 ### 版本支持
