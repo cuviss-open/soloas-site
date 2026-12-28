@@ -2,10 +2,84 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.5.0",
+      "engineVersion": "5.8.4, 5.9.0",
+      "tag": "v0.5.0",
+      "status": "planned",
+      "assets": [
+        {
+          "name": "soloAS-0.5.0-source.zip",
+          "bytes": 5926312,
+          "sha256": "29e076ee01dbf1f2feb3589a911d5a592aa0c638b163ed44f6fce79482b6bed4",
+          "ueVersions": [
+            "5.8.4",
+            "5.9.0"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.5.0-ue5.8.4-win64-symbols.7z",
+          "bytes": 873591194,
+          "sha256": "7cea881d0c58f4544211771a1ee70d96ed466199e3691661c23f2a9f01296dbc",
+          "ueVersions": [
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.5.0-ue5.8.4-win64.7z",
+          "bytes": 441674765,
+          "sha256": "c3562e0b67cc6cd67c453e3894b3d87140ea7b6dfca24e9491781b59f4e9f653",
+          "ueVersions": [
+            "5.8.4"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.5.0-ue5.9.0-win64-symbols.7z",
+          "bytes": 894570242,
+          "sha256": "b30000f39633fd7fe299749d50cebf789c739ce717759aa00c713cf11f057b77",
+          "ueVersions": [
+            "5.9.0"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        },
+        {
+          "name": "soloAS-0.5.0-ue5.9.0-win64.7z",
+          "bytes": 460585754,
+          "sha256": "7008188f4fd5a80dd3a88a9a2a188a0d4fc68395a81ab4fe41b6ea1cce1cfb6a",
+          "ueVersions": [
+            "5.9.0"
+          ],
+          "platforms": [
+            "Win64"
+          ]
+        }
+      ],
+      "summary": {
+        "en": [
+          "Adds stock UE 5.9.0 Beta support across all 18 plugins while continuing UE 5.8.4 support and UE 5.4–5.9 core plugin compatibility.",
+          "Syncs upstream Unreal Engine AngelScript improvements and releases alongside the soloAS VS Code extension 0.5.0."
+        ],
+        "zh": [
+          "新增原版 UE 5.9.0 全插件 Beta 支持，继续支持 UE 5.8.4，核心四插件覆盖 UE 5.4–5.9。",
+          "同步上游 Unreal Engine AngelScript 改进，并与 soloAS VS Code 扩展 0.5.0 同步发布。"
+        ]
+      }
+    },
+    {
       "version": "0.4.2",
       "engineVersion": "5.7.4, 5.8.4",
       "tag": "v0.4.2",
-      "status": "planned",
+      "status": "released",
       "assets": [
         {
           "name": "soloAS-0.4.2-source.zip",
@@ -528,7 +602,7 @@
       "checksumAsset": "SHA256SUMS"
     }
   ],
-  "documentationRelease": "0.4.2",
+  "documentationRelease": "0.5.0",
   "releasedPages": [
     "core-manual-bindings",
     "auto-binding"

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.5.0 · UE 5.8.4–5.9.0
+
+### Version support
+
+- All plugins support stock UE 5.8.4 and UE 5.9.0 (Beta support), with prebuilt Win64 packages and debug symbols for both versions.
+- The four core plugins (`AngelscriptRuntime`, `SoloASBridge`, `AngelscriptGAS`, and `AngelscriptEnhancedInput`) cover UE 5.4–5.9. For earlier UE versions needing full plugin packages, see 0.4.x (UE 5.7.4–5.8.4) or 0.1.x (UE 5.4.4–5.8.4).
+- For more about soloAS, visit: [soloAS home](https://soloas.cuviss.com/), [Docs](https://soloas.cuviss.com/docs/en/overview.html).
+
+### New features
+
+- Added Beta support for stock Unreal Engine 5.9.0 across all soloAS plugins, including editor workflows, packaged games, AutoBind, and Feature Mods.
+- Added `TOptional` parameter support for `UFUNCTION` bindings.
+- Added script bindings for `FFloatInterval`, `FInt32Interval`, and `GetAttachParentActorOfClass`.
+- Added shared editor menu section support and the `-as-verify-precompilation` command-line option to verify precompiled script data.
+
+### Changes
+
+- Synced upstream Unreal Engine AngelScript improvements: reduced precompiled reflection memory usage and stripped `FScopeCycleCounter` scopes in Shipping builds to lower overhead.
+- Deprecated direct comparisons between `FName` and `FString`, and tightened compile-time validation for RPC signatures and `DefaultComponent` declarations.
+- The **soloAS** VS Code extension 0.5.0 releases alongside soloAS 0.5.0, adding dotted module paths and namespaced identifiers in `access` specifiers, constructor documentation fixes, and improved signature help.
+
+### Other notes
+
+- AutoBind and the binding packs are for stock Unreal Engine + soloAS, not the UE-AS fork.
+
 ## 0.4.2 · UE 5.7.4–5.8.4
 
 ### Version support
