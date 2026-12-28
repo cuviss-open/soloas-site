@@ -5,7 +5,7 @@
       "version": "0.5.0",
       "engineVersion": "5.8.4, 5.9.0",
       "tag": "v0.5.0",
-      "status": "planned",
+      "status": "released",
       "assets": [
         {
           "name": "soloAS-0.5.0-source.zip",

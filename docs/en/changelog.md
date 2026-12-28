@@ -1,5 +1,7 @@
 # Changelog
 
+Direct release packages by Unreal Engine version: UE 5.8.4 & UE 5.9.0 (Beta) → [v0.5.0](https://github.com/cuviss-open/soloAS/releases/tag/v0.5.0); UE 5.7.4 (full package) → [v0.4.2](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.2); UE 5.4–5.6 (full package) → [v0.1.3](https://github.com/cuviss-open/soloAS/releases/tag/v0.1.3). See [Environment setup](requirements.md) for details.
+
 ## 0.5.0 · UE 5.8.4–5.9.0
 
 ### Version support
