@@ -1,5 +1,7 @@
 # 更新日志
 
+按 Unreal Engine 版本直达发布包：UE 5.8.4 与 UE 5.9.0（Beta）→ [v0.5.0](https://github.com/cuviss-open/soloAS/releases/tag/v0.5.0)；UE 5.7.4（完整预编译/源码包）→ [v0.4.2](https://github.com/cuviss-open/soloAS/releases/tag/v0.4.2)；UE 5.4–5.6（完整包）→ [v0.1.3](https://github.com/cuviss-open/soloAS/releases/tag/v0.1.3)。详见[环境配置](requirements.md)。
+
 ## 0.5.0 · UE 5.8.4–5.9.0
 
 ### 版本支持
